@@ -56,7 +56,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://lh3.googleusercontent.com; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com; form-action 'none'; base-uri 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://lh3.googleusercontent.com; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com; form-action 'none'; base-uri 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Bimbingan Belajar PLUS | Karena Potensimu Layak Dapat "PLUS"</title>
   <meta name="description" content="Bimbingan Belajar PLUS di Nglimut, Limbangan: kelas kecil rasio 1:4, materi terstruktur, dan monitoring akademik untuk TK sampai SMA.">
@@ -385,7 +385,7 @@ body { padding-bottom: 6rem; }
 .pz-lead { margin-top: .5rem; max-width: 40rem; color: #475569; }
 .pz-chat { display: flex; align-items: flex-end; gap: .6rem; margin-top: 1.25rem; padding: .9rem; border-radius: 1.75rem; background: linear-gradient(120deg, rgba(37,99,184,.10), rgba(255,255,255,.6) 45%, rgba(244,124,32,.13)); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 10px 30px rgba(23,64,122,.10); }
 .pz-av { margin: 0; flex: 0 0 auto; width: 4.6rem; text-align: center; transition: transform .35s, opacity .35s, filter .35s; opacity: .5; filter: grayscale(.5); }
-.pz-av img { display: block; width: 100%; height: auto; max-height: 7.2rem; object-fit: contain; }
+.pz-av img { display: block; width: auto; max-width: 100%; height: 7.2rem; margin: 0 auto; object-fit: contain; object-position: bottom; }
 .pz-av figcaption { margin-top: .15rem; font-size: .7rem; font-weight: 800; letter-spacing: .05em; }
 .pz-av-zed figcaption { color: #1d4ed8; } .pz-av-zoe figcaption { color: #c2620a; }
 .pz-av.pz-on { opacity: 1; filter: none; transform: translateY(-4px) scale(1.08); }
@@ -398,7 +398,7 @@ body { padding-bottom: 6rem; }
 .pz-bubble p { margin: .15rem 0 0; font-size: .95rem; line-height: 1.45; color: #1e293b; }
 .pz-bubble.pz-pop { animation: pz-pop .35s ease both; }
 @keyframes pz-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
-@media (max-width: 480px) { .pz-av { width: 3.3rem; } .pz-av img { max-height: 5.2rem; } .pz-chat { gap: .4rem; padding: .6rem; } .pz-bubble p { font-size: .85rem; } }
+@media (max-width: 480px) { .pz-av { width: 3.3rem; } .pz-av img { height: 5.2rem; } .pz-chat { gap: .4rem; padding: .6rem; } .pz-bubble p { font-size: .85rem; } }
 
 .pz-tools { display: grid; gap: .75rem; margin-top: 1.25rem; }
 .pz-search { display: flex; align-items: center; gap: .6rem; padding: .35rem .5rem .35rem 1rem; border-radius: 9999px; background: rgba(255,255,255,.85); border: 1.5px solid rgba(23,64,122,.18); }
@@ -651,8 +651,8 @@ body { padding-bottom: 6rem; }
           </div>
         </div>
         <div class="flex items-end justify-center gap-2" aria-hidden="true">
-          <img data-aset="zed" alt="" width="294" height="520" class="h-36 w-auto sm:h-44">
-          <img data-aset="zoe" alt="" width="209" height="520" class="h-36 w-auto sm:h-44">
+          <img data-aset="zed" alt="" width="294" height="520" class="h-36 w-auto sm:h-44 object-contain object-bottom">
+          <img data-aset="zoe" alt="" width="209" height="520" class="h-36 w-auto sm:h-44 object-contain object-bottom">
         </div>
       </div>
     </section>
@@ -2230,6 +2230,82 @@ body { padding-bottom: 6rem; }
 /* @@HEROASET gambar hero PLUS Zone & Testimoni (base64, jangan diedit manual) */
 (function(){var A=window.ASET=window.ASET||{};A.hero_zone_d='https://lh3.googleusercontent.com/d/1R0UUlBMa7hptUJQ7EkLzSdblRgLqij2z=w1600';A.hero_zone_m='https://lh3.googleusercontent.com/d/1CdAbGoQBj6C7Q6gj-X3u6ppwadd0D7Fr=w900';A.hero_testi_d='https://lh3.googleusercontent.com/d/1cYb-prEW73fuYnqm-LUdDAVFN4LPuzLW=w1600';A.hero_testi_m='https://lh3.googleusercontent.com/d/1vQlfUG_iqX-6w6Cqn6bOGUYGfKPKcbtK=w900';
 Array.prototype.forEach.call(document.querySelectorAll("img[data-aset]"),function(i){var v=A[i.getAttribute("data-aset")];if(!i.getAttribute("src")&&typeof v==="string"&&(v.indexOf("data:image/")===0||v.indexOf("https://lh3.googleusercontent.com/")===0)){if(v.charAt(0)==="h"){i.loading="lazy";}i.src=v;}});})();
+</script>
+<script>
+/* ===== Tahap 9: gambar dirapikan saat tampil ===== */
+/* PLUS-GAMBAR: rapikan gambar lh3 saat tampil (tanpa mengubah tautan gambar).
+   1) latar HITAM buram (PNG transparan yang diratakan server) dibuang -> logo bersih
+   2) tepi transparan dipangkas -> Zed & Zoe memakai tinggi karakter yang sama
+   Bila browser menolak membaca piksel (CORS), gambar asli tetap dipakai dan hanya rasio aslinya yang dipakai. */
+var PLUSGambar = (function () {
+  var cache = {};
+  function muat(u, cors) { return new Promise(function (ok, no) { var i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('muat')); }; i.src = u; }); }
+  function proses(im, opt) {
+    var W0 = im.naturalWidth, H0 = im.naturalHeight; if (!W0 || !H0) throw new Error('kosong');
+    var sk = Math.min(1, 1000 / Math.max(W0, H0)), W = Math.max(1, Math.round(W0 * sk)), H = Math.max(1, Math.round(H0 * sk));
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, W, H);
+    var d = cx.getImageData(0, 0, W, H), p = d.data, ubah = false;
+    function lum(i) { return p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114; }
+    function gelap(i) { return p[i + 3] > 200 && lum(i) < 38; }
+    if (opt.hitam !== false) {
+      var sd = [0, (W - 1) * 4, (H - 1) * W * 4, (H * W - 1) * 4], n = 0; sd.forEach(function (i) { if (gelap(i)) n++; });
+      if (n >= 3) {
+        var vis = new Uint8Array(W * H), st = [], x, y;
+        function dorong(px) { if (px < 0 || px >= W * H || vis[px]) return; var i = px * 4; if (p[i + 3] === 0 || lum(i) >= 46) return; vis[px] = 1; st.push(px); }
+        for (x = 0; x < W; x++) { dorong(x); dorong((H - 1) * W + x); }
+        for (y = 0; y < H; y++) { dorong(y * W); dorong(y * W + W - 1); }
+        while (st.length) {
+          var px = st.pop(), i = px * 4, l = lum(i), a = Math.max(0, Math.min(1, (l - 10) / 30));
+          p[i + 3] = Math.round(p[i + 3] * a);
+          var cx2 = px % W; if (cx2 > 0) dorong(px - 1); if (cx2 < W - 1) dorong(px + 1); dorong(px - W); dorong(px + W);
+        }
+        cx.putImageData(d, 0, 0); ubah = true;
+      }
+    }
+    var x0 = W, y0 = H, x1 = -1, y1 = -1, xx, yy;
+    for (yy = 0; yy < H; yy++) for (xx = 0; xx < W; xx++) { if (p[(yy * W + xx) * 4 + 3] > 24) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } }
+    if (x1 < 0) throw new Error('kosong');
+    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(W - 1, x1 + 1); y1 = Math.min(H - 1, y1 + 1);
+    var cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+    if (!ubah && cw * ch > W * H * 0.985) return Promise.resolve({ src: im.src, w: W0, h: H0, asli: true });
+    var o = document.createElement('canvas'); o.width = cw; o.height = ch; o.getContext('2d').drawImage(cv, x0, y0, cw, ch, 0, 0, cw, ch);
+    return new Promise(function (ok, no) { o.toBlob(function (b) { if (!b) return no(new Error('blob')); ok({ src: URL.createObjectURL(b), w: cw, h: ch }); }, 'image/png'); });
+  }
+  function olah(u, opt) {
+    opt = opt || {}; var k = u + '|' + (opt.hitam === false ? 0 : 1);
+    if (cache[k]) return cache[k];
+    var c = [u]; if (opt.png !== false && /=[wsh]\d+$/.test(u)) c.unshift(u + '-rp');
+    function coba(n) { if (n >= c.length) return Promise.reject(new Error('gagal')); return muat(c[n], true).then(function (im) { return proses(im, opt); }).catch(function () { return coba(n + 1); }); }
+    cache[k] = coba(0).catch(function () {
+      return muat(c[c.length - 1], false).then(function (im) { return { src: im.src, w: im.naturalWidth, h: im.naturalHeight, asli: true }; });
+    });
+    return cache[k];
+  }
+  return { olah: olah };
+})();
+
+(function(){
+  var css=document.createElement('style');
+  css.textContent='img[data-olah="tunggu"]{opacity:0!important}img[data-olah]{transition:opacity .2s}';
+  document.head.appendChild(css);
+  var KUNCI={logo_biru:1,logo_putih:1,zed:1,zoe:1};
+  function target(i){return (i.getAttribute('data-aset') in KUNCI)||i.id==='pz-img-zed'||i.id==='pz-img-zoe';}
+  function garap(i){
+    var u=i.getAttribute('src'); if(!u||u.indexOf('https://lh3.googleusercontent.com/')!==0||i.getAttribute('data-olah'))return;
+    i.setAttribute('data-olah','tunggu');
+    var bebas=setTimeout(function(){if(i.getAttribute('data-olah')==='tunggu')i.setAttribute('data-olah','lewat');},6000);
+    var logo=/^logo_/.test(i.getAttribute('data-aset')||'');
+    PLUSGambar.olah(u,{hitam:true}).then(function(r){
+      clearTimeout(bebas);
+      if(r&&r.src&&i.getAttribute('src')===u){i.setAttribute('data-olah','ok');i.removeAttribute('width');i.removeAttribute('height');i.src=r.src;}
+      else i.setAttribute('data-olah','lewat');
+    }).catch(function(){clearTimeout(bebas);i.setAttribute('data-olah','lewat');});
+  }
+  function sapu(){Array.prototype.forEach.call(document.querySelectorAll('img[data-aset],#pz-img-zed,#pz-img-zoe'),function(i){if(target(i))garap(i);});}
+  new MutationObserver(function(ms){ms.forEach(function(m){if(m.target&&m.target.tagName==='IMG'&&target(m.target))garap(m.target);});}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src']});
+  sapu(); document.addEventListener('DOMContentLoaded',sapu); window.addEventListener('load',function(){sapu();setTimeout(sapu,1800);});
+})();
 </script>
 </body>
 </html>
