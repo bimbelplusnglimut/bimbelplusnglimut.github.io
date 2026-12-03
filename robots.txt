@@ -1,0 +1,5 @@
+# Bimbel PLUS - boleh dirayapi semua mesin pencari dan crawler AI
+User-agent: *
+Allow: /
+
+Sitemap: https://bimbelplusnglimut.github.io/sitemap.xml
