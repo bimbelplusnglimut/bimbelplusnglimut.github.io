@@ -16,6 +16,9 @@
     @@JADWAL    Jadwal kelas aktif (sinkron otomatis + tombol Segarkan)
     @@HERO      Hero banner tiap tab: judul di kiri (.hero-banner + modifier .hero-t-*, .hero-tall, .hero-cover). Gambar baru: blok @@HEROASET.
     @@PLUSZONE  PLUS Zone: halaman #plus-zone (maskot Zed & Zoe, filter, kartu 70 desain). CSS .pz-*, JS = blok script paling akhir.
+    @@PLUSLIBRARY  PLUS Zone tab 2 (PLUS LIBRARY): rak buku, login QR/ID/admin, ruang baca flipbook PDF.js. CSS .pl-* dan .pz-tab/.pz-head/.pz-foot,
+                   HTML #pz-panel-lib, #pl-login, #pl-reader, header #pz-head, footer #pz-foot; JS = blok '@@PLUSLIBRARY' sebelum @@HEROASET.
+                   Data: Web Admin > Kelola PLUS Zone > tab PLUS LAB / PLUS LIBRARY. Backend: PlusLibrary_AppsScript.gs.
                 Data: GET <API admin>/exec?aksi=pluszone, dikelola di Web Admin > Kelola PLUS Zone.
     @@TESTI     Testimoni model kartu + form kirim testimoni
     @@FOOTER    Footer 4 kolom + hak cipta + lokasi
@@ -56,7 +59,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://bimbelplusnglimut.github.io data: blob: https://lh3.googleusercontent.com; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com; form-action 'none'; base-uri 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net data: blob:; img-src 'self' https://bimbelplusnglimut.github.io data: blob: https://lh3.googleusercontent.com; connect-src 'self' https://bimbelplusnglimut.github.io https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; frame-src https://www.google.com; form-action 'none'; base-uri 'none'; object-src 'none'; media-src 'none'; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Bimbel PLUS Nglimut, Limbangan Kendal | Bimbingan Belajar TK–SMA</title>
   <meta name="description" content="Bimbel PLUS di Nglimut, Limbangan, Kendal: bimbingan belajar TK–SMA. Kelas kecil maksimal 4 murid, materi terstruktur, laporan perkembangan untuk orang tua.">
@@ -376,7 +379,7 @@ body { background: #eef2ff; overflow-x: hidden; }
 
 /* ---------- Footer ---------- */
 .foot-judul { font-family: "Bricolage Grotesque", Figtree, sans-serif; font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .95); }
-.foot-link { display: inline-block; padding: .2rem 0; font-size: .9rem; color: rgba(255, 255, 255, .82); transition: color .2s, transform .2s; }
+.foot-link { display: inline-block; padding: .6rem 0; font-size: .9rem; color: rgba(255, 255, 255, .82); transition: color .2s, transform .2s; }
 .foot-link:hover { color: #fff; transform: translateX(3px); }
 .foot-link.active { color: #ff9a3c; font-weight: 800; }
 .foot-link.active:hover { color: #ffb066; transform: none; }
@@ -467,6 +470,339 @@ body { padding-bottom: 6rem; }
 .pz-open:hover { transform: translateY(-2px); gap: .65rem; box-shadow: 0 10px 20px rgba(0,0,0,.22); }
 .pz-open:focus-visible, .pz-pill:focus-visible { outline: 3px solid #f47c20; outline-offset: 2px; }
 
+/* ============ @@PLUSLIBRARY ===== PLUS Zone: tab LAB/LIBRARY, rak buku, login, pembaca flipbook (class berawalan pl- / pz-) ============ */
+:root {
+  --pl-lav: #ece8fb; --pl-lav-d: #6d5bd0; --pl-lav-ink: #3a2f87;
+  --pl-peach: #ffe8d6; --pl-peach-d: #e8700a; --pl-peach-ink: #7a3b0a;
+  --pl-sage: #e4f1e2; --pl-sage-d: #4f8a5b; --pl-sage-ink: #24482c;
+}
+
+/* ---- Tab PLUS LAB | PLUS LIBRARY ---- */
+.pz-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1.25rem; padding: .4rem; border-radius: 1.75rem; background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 10px 28px rgba(23,64,122,.10); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.pz-tab { display: flex; align-items: center; justify-content: center; gap: .65rem; min-height: 3.6rem; padding: .55rem .9rem; border: 0; border-radius: 1.35rem; cursor: pointer; font: inherit; text-align: left; color: #334155; background: transparent; transition: background .25s, color .25s, transform .2s, box-shadow .25s; }
+.pz-tab:hover { background: rgba(23,64,122,.07); }
+.pz-tab .pz-tab-ic { display: grid; place-items: center; flex: 0 0 auto; width: 2.3rem; height: 2.3rem; border-radius: 9999px; font-size: 1.2rem; background: rgba(255,255,255,.85); }
+.pz-tab b { display: block; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; line-height: 1.1; }
+.pz-tab small { display: block; margin-top: .1rem; font-size: .74rem; font-weight: 600; opacity: .8; line-height: 1.2; }
+.pz-tab[aria-selected="true"] { color: #fff; box-shadow: 0 10px 22px rgba(23,64,122,.28); }
+.pz-tab[data-tab="lab"][aria-selected="true"] { background: linear-gradient(135deg, #17407a, #2563b8 70%, #4f8a5b); }
+.pz-tab[data-tab="lib"][aria-selected="true"] { background: linear-gradient(135deg, #6d5bd0, #c9672a 85%, #e8700a); }
+.pz-tab:focus-visible { outline: 3px solid #f47c20; outline-offset: 2px; }
+.pz-panel { margin-top: 1rem; animation: halaman-masuk .35s ease both; }
+@media (max-width: 480px) { .pz-tab { flex-direction: column; gap: .2rem; text-align: center; min-height: 4.4rem; padding: .5rem .35rem; } .pz-tab small { font-size: .66rem; } }
+
+/* ---- Buku unggulan ---- */
+.pl-feat { margin-top: .25rem; padding: 1.1rem; border-radius: 1.75rem; background: linear-gradient(135deg, rgba(236,232,251,.85), rgba(255,255,255,.75) 45%, rgba(255,232,214,.8)); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 14px 34px rgba(23,64,122,.10); }
+.pl-feat-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.pl-feat-head h3 { margin: .4rem 0 0; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 800; line-height: 1.1; color: var(--navy); }
+.pl-eyebrow { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .8rem; border-radius: 9999px; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pl-lav-ink); background: rgba(109,91,208,.14); border: 1px solid rgba(109,91,208,.25); }
+.pl-seg { display: inline-flex; padding: .25rem; gap: .25rem; border-radius: 9999px; background: rgba(255,255,255,.8); border: 1px solid rgba(23,64,122,.14); }
+.pl-seg button { border: 0; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 800; padding: .45rem 1rem; border-radius: 9999px; color: #475569; background: transparent; transition: background .2s, color .2s; }
+.pl-seg button[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, #6d5bd0, #e8700a); box-shadow: 0 6px 14px rgba(109,91,208,.3); }
+.pl-seg button:focus-visible { outline: 3px solid #f47c20; outline-offset: 1px; }
+.pl-feat-body { margin-top: 1rem; animation: halaman-masuk .35s ease both; }
+.pl-hero { display: grid; gap: 1.2rem; align-items: center; grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr); }
+.pl-hero-cover { width: 100%; max-width: 11.5rem; justify-self: center; }
+.pl-hero-info h4 { margin: .5rem 0 0; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: clamp(1.25rem, 3vw, 1.9rem); font-weight: 800; line-height: 1.15; color: var(--navy); }
+.pl-hero-info .pl-sub { margin: .25rem 0 0; font-weight: 700; color: var(--pl-lav-ink); }
+.pl-hero-info .pl-desc { margin: .6rem 0 0; max-width: 40rem; color: #475569; line-height: 1.55; }
+.pl-facts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.pl-fact { padding: .3rem .75rem; border-radius: 9999px; font-size: .78rem; font-weight: 700; color: #334155; background: rgba(255,255,255,.8); border: 1px solid rgba(23,64,122,.12); }
+.pl-fact.sage { background: var(--pl-sage); color: var(--pl-sage-ink); border-color: rgba(79,138,91,.3); }
+.pl-fact.peach { background: var(--pl-peach); color: var(--pl-peach-ink); border-color: rgba(232,112,10,.3); }
+.pl-fact.lav { background: var(--pl-lav); color: var(--pl-lav-ink); border-color: rgba(109,91,208,.3); }
+.pl-cta { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1rem; min-height: 2.8rem; padding: .7rem 1.35rem; border: 0; border-radius: 9999px; cursor: pointer; font: inherit; font-size: .92rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #6d5bd0, #c9672a); box-shadow: 0 10px 22px rgba(109,91,208,.32); transition: transform .2s, box-shadow .2s, gap .2s; }
+.pl-cta:hover { transform: translateY(-2px); gap: .75rem; box-shadow: 0 14px 28px rgba(109,91,208,.4); }
+.pl-cta:focus-visible { outline: 3px solid #f47c20; outline-offset: 2px; }
+@media (max-width: 560px) { .pl-hero { grid-template-columns: 1fr; text-align: center; } .pl-hero .pl-facts { justify-content: center; } .pl-hero-cover { max-width: 9.5rem; } }
+
+/* ---- Podium Top 3 ---- */
+.pl-podium { display: grid; grid-template-columns: 1fr 1.28fr 1fr; align-items: end; gap: .6rem; margin-top: 1rem; animation: halaman-masuk .35s ease both; }
+.pl-pod { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.pl-pod .pl-pod-cover { width: min(100%, 8.5rem); }
+.pl-pod[data-rank="1"] .pl-pod-cover { width: min(100%, 11rem); }
+.pl-pod-crown { font-size: 1.8rem; line-height: 1; margin-bottom: .2rem; animation: pl-bob 2.4s ease-in-out infinite; }
+@keyframes pl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.pl-pod-title { margin: .55rem 0 0; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: .95rem; font-weight: 800; line-height: 1.2; color: var(--navy); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-pod[data-rank="1"] .pl-pod-title { font-size: 1.1rem; }
+.pl-ped { display: grid; place-items: center; width: 100%; margin-top: .55rem; border-radius: 1rem 1rem .35rem .35rem; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-weight: 800; color: #fff; box-shadow: 0 8px 18px rgba(23,64,122,.16); }
+.pl-ped b { font-size: 1.6rem; line-height: 1; }
+.pl-ped small { display: block; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+.pl-pod[data-rank="1"] .pl-ped { height: 5.2rem; background: linear-gradient(160deg, #f4b45a, #e8700a); }
+.pl-pod[data-rank="2"] .pl-ped { height: 3.8rem; background: linear-gradient(160deg, #a89ae6, #6d5bd0); }
+.pl-pod[data-rank="3"] .pl-ped { height: 3rem; background: linear-gradient(160deg, #8fc79a, #4f8a5b); }
+.pl-pod .pl-mini { margin-top: .45rem; border: 0; cursor: pointer; font: inherit; font-size: .74rem; font-weight: 800; padding: .35rem .8rem; border-radius: 9999px; color: var(--navy); background: rgba(255,255,255,.9); border: 1px solid rgba(23,64,122,.16); }
+.pl-pod .pl-mini:hover { background: #fff; }
+@media (max-width: 480px) { .pl-podium { gap: .35rem; } .pl-pod-title { font-size: .76rem; } .pl-pod[data-rank="1"] .pl-pod-title { font-size: .86rem; } .pl-ped b { font-size: 1.25rem; } .pl-pod .pl-mini { font-size: .68rem; padding: .3rem .55rem; } }
+
+/* ---- Sampul buku (dipakai di unggulan, podium, rak) ---- */
+.pl-c-lav { --c1: #f3efff; --c2: #d4caf6; --ink: #3a2f87; --acc: #6d5bd0; }
+.pl-c-peach { --c1: #fff2e5; --c2: #ffd0a8; --ink: #7a3b0a; --acc: #e8700a; }
+.pl-c-sage { --c1: #eef7ec; --c2: #c6e3c1; --ink: #24482c; --acc: #4f8a5b; }
+.pl-cover { position: relative; display: flex; flex-direction: column; justify-content: space-between; width: 100%; aspect-ratio: 3 / 4; padding: .9rem .8rem .75rem 1.15rem; overflow: hidden; border: 0; text-align: left; cursor: pointer; font: inherit; color: var(--ink); border-radius: .3rem .9rem .9rem .3rem; background: linear-gradient(150deg, var(--c1), var(--c2)); box-shadow: 0 14px 26px rgba(23,64,122,.22), 0 2px 0 rgba(255,255,255,.7) inset; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; transform-origin: left center; }
+.pl-cover::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 9%; background: linear-gradient(90deg, rgba(0,0,0,.2), rgba(255,255,255,.28) 55%, rgba(0,0,0,.06)); }
+.pl-cover::after { content: ""; position: absolute; right: -18%; bottom: -12%; width: 70%; aspect-ratio: 1; border-radius: 9999px; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); pointer-events: none; }
+.pl-cover:hover, .pl-cover:focus-visible { transform: perspective(900px) rotateY(-14deg) translateY(-4px); box-shadow: 0 22px 34px rgba(23,64,122,.28); }
+.pl-cover:focus-visible { outline: 3px solid #f47c20; outline-offset: 3px; }
+.pl-cover img.pl-cv-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pl-cover.ada-gambar { background: #fff; }
+.pl-cover.ada-gambar img.pl-cv-img { object-position: top center; }
+.pl-cover.ada-gambar .pl-cv-top, .pl-cover.ada-gambar .pl-cv-mid, .pl-cover.ada-gambar .pl-cv-foot { display: none; }   /* sampul dari halaman 1 PDF sudah memuat judul */
+.pl-cv-top { position: relative; z-index: 1; display: inline-block; align-self: flex-start; padding: .15rem .5rem; border-radius: 9999px; font-size: .58rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--acc); }
+.pl-cv-mid { position: relative; z-index: 1; }
+.pl-cv-title { display: block; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: clamp(.95rem, 2.2vw, 1.25rem); font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-cv-sub { display: block; margin-top: .3rem; font-size: .66rem; font-weight: 700; opacity: .85; line-height: 1.25; }
+.pl-cv-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .3rem; font-size: .56rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.pl-lock { position: absolute; z-index: 2; top: .55rem; right: .55rem; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 9999px; font-size: .85rem; background: rgba(255,255,255,.92); box-shadow: 0 3px 8px rgba(0,0,0,.18); }
+.pl-cover.terbuka .pl-lock { background: var(--pl-sage); }
+
+/* ---- Pencarian + filter + rak ---- */
+.pl-find { display: grid; gap: .75rem; margin-top: 1.25rem; padding: 1rem; border-radius: 1.5rem; background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.9); }
+.pl-find .pz-search { background: #fff; }
+.pl-count { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-size: .86rem; color: #475569; min-height: 1.8rem; }
+.pl-count button { border: 1px solid rgba(23,64,122,.2); background: #fff; border-radius: 9999px; padding: .2rem .8rem; font: inherit; font-size: .8rem; font-weight: 700; color: var(--navy); cursor: pointer; }
+.pl-count button:hover { border-color: #2563b8; }
+.pl-shelf { display: grid; gap: 1.4rem 1rem; margin-top: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); }
+@media (min-width: 900px) { .pl-shelf { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1.8rem 1.25rem; } }
+.pl-book { position: relative; display: flex; flex-direction: column; gap: .7rem; padding: .85rem .85rem 1rem; border-radius: 1.4rem; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.55)); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 8px 20px rgba(23,64,122,.08); transition: box-shadow .3s, transform .3s; }
+.pl-book:hover, .pl-book:focus-within { box-shadow: 0 16px 30px rgba(23,64,122,.16); transform: translateY(-3px); }
+.pl-book::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -.45rem; height: .5rem; border-radius: 0 0 .8rem .8rem; background: linear-gradient(180deg, rgba(23,64,122,.14), transparent); z-index: -1; }
+.pl-meta h4 { margin: 0; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: 1rem; font-weight: 800; line-height: 1.2; color: var(--navy); }
+.pl-meta p { margin: .3rem 0 0; font-size: .8rem; line-height: 1.45; color: #475569; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
+.pl-chip { padding: .15rem .55rem; border-radius: 9999px; font-size: .68rem; font-weight: 800; color: var(--ink); background: var(--c1); border: 1px solid rgba(23,64,122,.1); }
+.pl-read { margin-top: .6rem; width: 100%; border: 0; cursor: pointer; font: inherit; font-size: .84rem; font-weight: 800; padding: .6rem .9rem; border-radius: 9999px; color: #fff; background: var(--acc); box-shadow: 0 6px 14px rgba(0,0,0,.14); transition: transform .2s, box-shadow .2s; }
+.pl-read:hover { transform: translateY(-2px); box-shadow: 0 10px 18px rgba(0,0,0,.2); }
+.pl-read:focus-visible { outline: 3px solid #f47c20; outline-offset: 2px; }
+.pl-hits { display: grid; gap: .25rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.pl-hits button { display: block; width: 100%; padding: .3rem .5rem; border: 0; border-radius: .6rem; cursor: pointer; font: inherit; font-size: .72rem; font-weight: 700; text-align: left; color: var(--pl-lav-ink); background: var(--pl-lav); }
+.pl-hits button:hover { background: #ddd5fb; }
+.pl-hits mark { background: #ffe08a; color: inherit; border-radius: .2rem; padding: 0 .1rem; }
+.pl-empty { grid-column: 1 / -1; padding: 2rem 1rem; text-align: center; border-radius: 1.5rem; background: rgba(255,255,255,.7); color: #475569; }
+.pl-note { margin-top: .75rem; padding: .6rem .9rem; border-radius: 1rem; font-size: .8rem; color: var(--pl-sage-ink); background: var(--pl-sage); border: 1px solid rgba(79,138,91,.25); }
+
+/* ---- Modal login ---- */
+.pl-modal, .pl-modal *, .pl-reader, .pl-reader * { box-sizing: border-box; }   /* sama dengan preflight Tailwind; aman bila dimuat tanpa Tailwind */
+.pl-modal { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 1rem; background: rgba(15,29,60,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: halaman-masuk .25s ease both; }
+.pl-dlg { position: relative; width: min(100%, 30rem); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow: auto; padding: 1.3rem 1.25rem 1.25rem; border-radius: 1.75rem; background: linear-gradient(160deg, #fff, #f6f2ff 55%, #fff4ea); box-shadow: 0 30px 70px rgba(15,29,60,.4); border: 1px solid rgba(255,255,255,.9); }
+.pl-dlg h3 { margin: 0; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: 1.35rem; font-weight: 800; color: var(--navy); }
+.pl-dlg .pl-lead { margin: .25rem 0 0; font-size: .86rem; color: #475569; line-height: 1.5; }
+.pl-x { position: absolute; top: .7rem; right: .7rem; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 9999px; cursor: pointer; font-size: 1rem; color: #475569; background: rgba(23,64,122,.08); }
+.pl-x:hover { background: rgba(23,64,122,.16); }
+.pl-roles { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin-top: 1rem; padding: .3rem; border-radius: 1.1rem; background: rgba(23,64,122,.07); }
+.pl-roles button { border: 0; cursor: pointer; font: inherit; font-size: .84rem; font-weight: 800; padding: .6rem .5rem; border-radius: .85rem; color: #475569; background: transparent; }
+.pl-roles button[aria-selected="true"] { color: var(--navy); background: #fff; box-shadow: 0 4px 12px rgba(23,64,122,.14); }
+.pl-ways { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.pl-ways button { flex: 1 1 auto; border: 1.5px solid rgba(23,64,122,.16); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 800; padding: .5rem .7rem; border-radius: 9999px; color: #334155; background: rgba(255,255,255,.85); }
+.pl-ways button[aria-pressed="true"] { color: #fff; border-color: transparent; background: linear-gradient(135deg, #6d5bd0, #c9672a); }
+.pl-way { margin-top: .9rem; }
+.pl-field { display: grid; gap: .3rem; margin-top: .7rem; }
+.pl-field label { font-size: .78rem; font-weight: 800; color: #334155; }
+.pl-field input { width: 100%; padding: .75rem .9rem; border-radius: .9rem; font: inherit; color: var(--ink); background: #fff; border: 1.5px solid rgba(148,163,184,.6); }
+.pl-field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(37,99,184,.16); }
+.pl-pw { position: relative; }
+.pl-pw input { padding-right: 3rem; }
+.pl-pw button { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); width: 2.3rem; height: 2.3rem; border: 0; border-radius: 9999px; cursor: pointer; font-size: 1rem; background: transparent; }
+.pl-pw button:hover { background: rgba(23,64,122,.08); }
+.pl-go { width: 100%; margin-top: 1rem; min-height: 2.9rem; border: 0; border-radius: 9999px; cursor: pointer; font: inherit; font-size: .95rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #6d5bd0, #c9672a); box-shadow: 0 10px 22px rgba(109,91,208,.3); }
+.pl-go:disabled { opacity: .6; cursor: progress; }
+.pl-go.sec { color: var(--navy); background: #fff; border: 1.5px solid rgba(23,64,122,.2); box-shadow: none; }
+.pl-err { min-height: 1.3rem; margin: .6rem 0 0; font-size: .82rem; font-weight: 700; color: #b42318; }
+.pl-info { margin: .6rem 0 0; padding: .55rem .8rem; border-radius: .9rem; font-size: .78rem; line-height: 1.45; color: var(--pl-peach-ink); background: var(--pl-peach); }
+.pl-cam { position: relative; overflow: hidden; border-radius: 1.2rem; background: #0f1d3c; aspect-ratio: 4 / 3; }
+.pl-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pl-cam .pl-frame { position: absolute; inset: 18%; border: 3px solid rgba(255,255,255,.9); border-radius: 1rem; box-shadow: 0 0 0 999px rgba(15,29,60,.35); pointer-events: none; }
+.pl-cam .pl-camtxt { position: absolute; inset: auto 0 .6rem 0; text-align: center; font-size: .78rem; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.pl-drop { display: grid; place-items: center; gap: .3rem; padding: 1.4rem 1rem; text-align: center; border: 2px dashed rgba(109,91,208,.45); border-radius: 1.2rem; cursor: pointer; color: var(--pl-lav-ink); background: rgba(236,232,251,.55); font-weight: 700; font-size: .88rem; }
+.pl-drop:hover, .pl-drop:focus-within { background: rgba(236,232,251,.95); }
+.pl-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pl-dev { margin-top: .9rem; padding: .7rem; border-radius: 1rem; border: 1.5px dashed rgba(79,138,91,.6); background: var(--pl-sage); }
+.pl-dev p { margin: 0 0 .5rem; font-size: .74rem; font-weight: 700; color: var(--pl-sage-ink); }
+.pl-dev div { display: flex; gap: .4rem; flex-wrap: wrap; }
+.pl-dev button { flex: 1 1 auto; border: 0; border-radius: 9999px; padding: .5rem .8rem; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 800; color: #fff; background: var(--pl-sage-d); }
+
+/* ---- Pembaca flipbook ---- */
+.pl-reader { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; color: #e9eefb; background: radial-gradient(1200px 600px at 20% -10%, #2c3a6b 0%, transparent 60%), radial-gradient(900px 500px at 100% 110%, #4a2f5f 0%, transparent 55%), #141d36; }
+.pl-rbar { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; background: rgba(10,18,40,.72); border-bottom: 1px solid rgba(255,255,255,.1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.pl-rbar h3 { flex: 1 1 auto; min-width: 0; margin: 0; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: 1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-rbar h3 small { display: block; font-family: Figtree, system-ui, sans-serif; font-size: .68rem; font-weight: 600; opacity: .7; }
+.pl-rb { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 2.4rem; height: 2.4rem; padding: 0 .65rem; border: 1px solid rgba(255,255,255,.18); border-radius: .85rem; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 800; color: #e9eefb; background: rgba(255,255,255,.08); transition: background .2s; white-space: nowrap; }
+.pl-rb:hover:not(:disabled) { background: rgba(255,255,255,.2); }
+.pl-rb:disabled { opacity: .4; cursor: not-allowed; }
+.pl-rb[aria-pressed="true"], .pl-rb[aria-expanded="true"] { background: linear-gradient(135deg, #6d5bd0, #c9672a); border-color: transparent; }
+.pl-rb:focus-visible { outline: 3px solid #f6b878; outline-offset: 2px; }
+.pl-rgroup { display: inline-flex; gap: .25rem; align-items: center; }
+.pl-rbody { position: relative; display: flex; flex: 1 1 auto; min-height: 0; }
+.pl-toc { flex: 0 0 19rem; max-width: 86vw; display: flex; flex-direction: column; min-height: 0; background: rgba(10,18,40,.82); border-right: 1px solid rgba(255,255,255,.1); }
+.pl-toc[hidden] { display: none !important; }
+.pl-toc header { padding: .8rem .9rem .5rem; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: .95rem; font-weight: 800; }
+.pl-toc header small { display: block; font-family: Figtree, system-ui, sans-serif; font-weight: 600; font-size: .7rem; opacity: .7; }
+.pl-toc ol { flex: 1 1 auto; margin: 0; padding: 0 .5rem .8rem; overflow: auto; list-style: none; }
+.pl-toc .pl-grp { margin: .8rem .4rem .25rem; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #f6b878; }
+.pl-toc li button.pl-ti { display: flex; align-items: baseline; gap: .55rem; width: 100%; padding: .5rem .55rem; border: 0; border-radius: .75rem; cursor: pointer; font: inherit; font-size: .82rem; text-align: left; color: inherit; background: transparent; }
+.pl-toc li button.pl-ti:hover { background: rgba(255,255,255,.1); }
+.pl-toc li button.pl-ti.now { background: rgba(109,91,208,.45); box-shadow: inset 3px 0 0 #f6b878; }
+.pl-ti .k { flex: 0 0 2.2rem; font-weight: 800; color: #f6b878; font-size: .76rem; }
+.pl-ti .t { flex: 1 1 auto; min-width: 0; font-weight: 700; line-height: 1.3; }
+.pl-ti .h { flex: 0 0 auto; font-size: .72rem; font-weight: 700; opacity: .75; }
+.pl-sublinks { display: flex; gap: .3rem; padding: 0 .55rem .3rem 3.3rem; }
+.pl-sublinks button { border: 1px solid rgba(255,255,255,.2); border-radius: 9999px; padding: .1rem .55rem; font: inherit; font-size: .68rem; font-weight: 700; cursor: pointer; color: #e9eefb; background: rgba(255,255,255,.07); }
+.pl-sublinks button:hover { background: rgba(255,255,255,.2); }
+.pl-sublinks button.kj { color: #bfe8c6; border-color: rgba(143,199,154,.5); }
+.pl-tocnote { margin: .6rem .4rem; padding: .55rem .7rem; border-radius: .8rem; font-size: .72rem; line-height: 1.4; color: #ffe0c2; background: rgba(232,112,10,.18); border: 1px dashed rgba(246,184,120,.5); }
+.pl-stage { position: relative; flex: 1 1 auto; min-width: 0; overflow: auto; display: grid; padding: .75rem; touch-action: pan-x pan-y pinch-zoom; }
+.pl-book3d { position: relative; margin: auto; display: flex; perspective: 2600px; }
+.pl-slot { position: relative; flex: 0 0 auto; width: var(--pw); height: var(--ph); background: #fff; overflow: hidden; box-shadow: 0 18px 34px rgba(0,0,0,.45); }
+.pl-slot.kosong { background: transparent; box-shadow: none; }
+.pl-slot.kosong canvas { visibility: hidden; }
+.pl-slot.kiri { border-radius: .35rem 0 0 .35rem; }
+.pl-slot.kanan { border-radius: 0 .35rem .35rem 0; }
+.pl-book3d.satu .pl-slot.kiri { display: none; }
+.pl-book3d.satu .pl-slot.kanan { border-radius: .35rem; }
+.pl-book3d:not(.satu)::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 3.2rem; transform: translateX(-50%); pointer-events: none; z-index: 5; background: linear-gradient(90deg, transparent, rgba(0,0,0,.2) 46%, rgba(0,0,0,.28) 50%, rgba(0,0,0,.2) 54%, transparent); }
+.pl-slot canvas, .pl-face canvas { display: block; width: 100%; height: 100%; background: #fff; }
+.pl-flip { position: absolute; top: 0; width: var(--pw); height: var(--ph); z-index: 6; transform-style: preserve-3d; will-change: transform; }
+.pl-flip.maju { left: var(--pw); transform-origin: left center; }
+.pl-flip.mundur { left: 0; transform-origin: right center; }
+.pl-book3d.satu .pl-flip { left: 0; transform-origin: left center; }
+.pl-face { position: absolute; inset: 0; overflow: hidden; background: #fff; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.pl-face.back { transform: rotateY(180deg); }
+.pl-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.16), transparent 14%); }
+.pl-face.back::after { background: linear-gradient(270deg, rgba(0,0,0,.16), transparent 14%); }
+.pl-load { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; gap: .7rem; text-align: center; padding: 1rem; background: rgba(20,29,54,.88); }
+.pl-load[hidden] { display: none !important; }
+.pl-load .pz-spin { width: 2.2rem; height: 2.2rem; border-width: 3px; border-color: rgba(255,255,255,.25); border-top-color: #f6b878; }
+.pl-load p { margin: 0; max-width: 24rem; font-size: .9rem; line-height: 1.5; }
+.pl-rnav { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .55rem .75rem calc(.55rem + env(safe-area-inset-bottom, 0px)); background: rgba(10,18,40,.78); border-top: 1px solid rgba(255,255,255,.1); }
+.pl-jump { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .45rem; border-radius: 9999px; font-size: .86rem; font-weight: 800; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
+.pl-jump input { width: 3.6rem; height: 2rem; padding: 0 .3rem; border: 0; border-radius: .7rem; text-align: center; font: inherit; font-weight: 800; color: #17407a; background: #fff; -moz-appearance: textfield; }
+.pl-jump input::-webkit-outer-spin-button, .pl-jump input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pl-jump input:focus { outline: 3px solid #f6b878; }
+.pl-jump .go { height: 2rem; padding: 0 .85rem; border: 0; border-radius: 9999px; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #6d5bd0, #c9672a); }
+.pl-jump .go:disabled { opacity: .5; cursor: not-allowed; }
+.pl-where { position: absolute; left: 50%; bottom: .5rem; transform: translateX(-50%); z-index: 7; padding: .2rem .7rem; border-radius: 9999px; font-size: .7rem; font-weight: 700; color: #e9eefb; background: rgba(10,18,40,.65); pointer-events: none; }
+.pl-toast { position: absolute; left: 50%; top: 4.2rem; transform: translateX(-50%); z-index: 9; max-width: calc(100% - 2rem); padding: .55rem 1rem; border-radius: 9999px; font-size: .82rem; font-weight: 700; color: #fff; background: rgba(79,138,91,.95); box-shadow: 0 8px 20px rgba(0,0,0,.3); animation: halaman-masuk .25s ease both; }
+.pl-toast.warn { background: rgba(201,103,42,.96); }
+@media (max-width: 899px) {
+  .pl-toc { position: absolute; z-index: 10; inset: 0 auto 0 0; box-shadow: 14px 0 30px rgba(0,0,0,.4); }
+  .pl-rb .lbl { display: none; }
+  .pl-rbar { gap: .3rem; padding: .4rem .5rem; }
+}
+@media (max-width: 480px) { .pl-rnav { gap: .3rem; } .pl-rnav .pl-rb .lbl { display: none; } .pl-jump { font-size: .78rem; gap: .25rem; } .pl-jump input { width: 3rem; } }
+
+/* ---- Header & footer mode PLUS Zone ---- */
+#pz-head, #pz-foot { display: none; }
+body.pz-mode #pz-head { display: block; }
+body.pz-mode #pz-foot { display: block; }
+body.pz-mode #hdr-utama, body.pz-mode footer#kontak { display: none; }
+.pz-brand { display: flex; align-items: center; gap: .6rem; min-width: 0; color: var(--navy); }
+.pz-brand img { height: 2.25rem; width: auto; flex: 0 0 auto; }
+.pz-brand span { display: flex; flex-direction: column; justify-content: center; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; line-height: 1.05; white-space: nowrap; min-width: 0; }
+.pz-brand em { font-style: normal; font-size: 1.1rem; font-weight: 800; letter-spacing: .02em; background: linear-gradient(90deg, #6d5bd0, #e8700a); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.pz-brand small { margin-top: .12rem; font-size: .68rem; font-weight: 600; letter-spacing: .01em; color: #475569; overflow: hidden; text-overflow: ellipsis; }
+/* HP: tombol Akses Cepat dan Masuk jadi ikon agar nama "PLUS ZONE by Bimbel PLUS Nglimut" tetap terbaca penuh */
+@media (max-width: 520px) {
+  #pz-head nav.glass-nav { gap: .5rem; }
+  .pz-brand { gap: .45rem; flex: 1 1 auto; }
+  .pz-brand img { height: 2rem; }
+  .pz-brand em { font-size: 1rem; }
+  .pz-brand small { font-size: .62rem; }
+  .pz-right { gap: .35rem; flex: 0 0 auto; }
+  .pz-sw-menu summary { padding: 0; width: 2.4rem; justify-content: center; } .pz-sw-menu summary .lbl, .pz-sw-menu summary span:last-child { display: none; }
+  .pz-login { padding: 0; width: 2.4rem; justify-content: center; } .pz-login .lbl { display: none; }
+  .pz-who em { display: none; } .pz-out { padding: 0 .6rem; }
+}
+.pz-out .ic { display: none; }
+@media (max-width: 440px) { #pz-head:has(.pz-who) .pz-brand small { display: none; } .pz-out { padding: 0; width: 2.2rem; } .pz-out .lbl { display: none; } .pz-out .ic { display: inline; } #pz-head:has(.pz-who) .pz-brand img { height: 1.75rem; } }
+@media (max-width: 340px) { #pz-head:has(.pz-who) .pz-brand img { display: none; } }
+@media (max-width: 360px) { .pz-brand img { height: 1.65rem; } .pz-brand em { font-size: .92rem; } .pz-brand small { font-size: .56rem; } }
+.pz-right { display: flex; align-items: center; gap: .5rem; flex: 0 0 auto; }
+.pz-sw-inline { display: none; align-items: center; gap: .25rem; padding: .25rem; border-radius: 9999px; background: rgba(23,64,122,.07); }
+.pz-sw-inline a { padding: .4rem .8rem; border-radius: 9999px; font-size: .8rem; font-weight: 700; color: #334155; white-space: nowrap; transition: background .2s, color .2s; }
+.pz-sw-inline a:hover { background: #fff; color: var(--navy); }
+.pz-sw-inline a[aria-current] { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(23,64,122,.15); }
+@media (min-width: 900px) { .pz-sw-inline { display: inline-flex; } .pz-sw-menu { display: none !important; } }
+.pz-sw-menu { position: relative; }
+.pz-sw-menu summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; height: 2.4rem; padding: 0 .75rem; border-radius: 9999px; font-size: .8rem; font-weight: 800; color: var(--navy); background: rgba(23,64,122,.08); }
+.pz-sw-menu summary::-webkit-details-marker { display: none; }
+.pz-sw-menu[open] summary { background: rgba(23,64,122,.16); }
+.pz-sw-pop { position: absolute; right: 0; top: calc(100% + .45rem); z-index: 70; display: grid; gap: .15rem; min-width: 14rem; padding: .4rem; border-radius: 1.1rem; background: #fff; box-shadow: 0 18px 40px rgba(15,29,60,.25); border: 1px solid rgba(23,64,122,.1); }
+.pz-sw-pop a { padding: .6rem .8rem; border-radius: .8rem; font-size: .86rem; font-weight: 700; color: #334155; }
+.pz-sw-pop a:hover { background: rgba(23,64,122,.07); color: var(--navy); }
+.pz-acc { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; }
+.pz-login { display: inline-flex; align-items: center; gap: .35rem; height: 2.4rem; padding: 0 1rem; border: 0; border-radius: 9999px; cursor: pointer; font: inherit; font-size: .84rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #6d5bd0, #c9672a); box-shadow: 0 6px 14px rgba(109,91,208,.3); transition: transform .2s; }
+.pz-login:hover { transform: translateY(-2px); }
+.pz-login:focus-visible, .pz-sw-menu summary:focus-visible, .pz-out:focus-visible { outline: 3px solid #f47c20; outline-offset: 2px; }
+.pz-who { display: inline-flex; align-items: center; gap: .4rem; max-width: 12rem; padding: .25rem .7rem .25rem .3rem; border-radius: 9999px; font-size: .8rem; font-weight: 800; color: var(--navy); background: var(--pl-sage); border: 1px solid rgba(79,138,91,.35); }
+.pz-who i { display: grid; place-items: center; flex: 0 0 auto; width: 1.7rem; height: 1.7rem; border-radius: 9999px; font-style: normal; font-size: .85rem; background: #fff; }
+.pz-who b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-who em { font-style: normal; font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; padding: .1rem .4rem; border-radius: 9999px; color: #fff; background: var(--pl-sage-d); }
+.pz-who.admin { background: var(--pl-lav); border-color: rgba(109,91,208,.35); }
+.pz-who.admin em { background: var(--pl-lav-d); }
+.pz-out { height: 2.2rem; padding: 0 .75rem; border: 1px solid rgba(23,64,122,.2); border-radius: 9999px; cursor: pointer; font: inherit; font-size: .76rem; font-weight: 800; color: var(--navy); background: #fff; }
+.pz-out:hover { background: #f1f5f9; }
+@media (max-width: 560px) { .pz-who b { display: none; } .pz-who { padding-right: .4rem; } }
+#pz-foot { margin-top: 2.5rem; }
+#pz-foot .pz-f3 { display: grid; gap: .9rem; text-align: center; }
+@media (min-width: 640px) { #pz-foot .pz-f3 { grid-template-columns: 1fr 1.3fr 1fr; align-items: center; } #pz-foot .pz-f3 > :first-child { text-align: left; } #pz-foot .pz-f3 > :last-child { text-align: right; } }
+#pz-foot .pz-f3 p { margin: 0; font-size: .86rem; color: rgba(255,255,255,.82); }
+#pz-foot .pz-f3 p.mid { font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: 1.02rem; font-weight: 800; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { .pl-pod-crown, .pz-dot { animation: none !important; } }
+
+/* ============ @@PLUSLIBRARY saran tampilan: banner ringkas, maskot ringkas, rak rata, petunjuk, kartu "yang dipelajari" ============ */
+/* 1. Banner PLUS Zone lebih pendek agar tab dan buku langsung terlihat */
+#plus-zone .hero-pz .hero-img-m { height: 12.5rem; object-fit: cover; object-position: 50% 80%; }
+#plus-zone .hero-pz .hero-tags { display: none; }
+#plus-zone .hero-pz .hero-copy .hero-p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 768px) {
+  #plus-zone .hero-pz .hero-img-d { height: clamp(15rem, 23vw, 20rem); object-fit: cover; object-position: 100% 40%; }
+  #plus-zone .hero-pz.hero-tall .hero-copy { width: 56%; }
+  #plus-zone .hero-pz.hero-tall .hero-copy h2 { font-size: clamp(1.3rem, 2.5vw, 2.5rem); }
+  #plus-zone .hero-pz.hero-tall .hero-copy .hero-p { font-size: clamp(.78rem, 1.1vw, 1rem); margin-top: .45rem; -webkit-line-clamp: 3; }
+  #plus-zone .hero-pz .hero-tags { display: flex; margin-top: .6rem; }
+}
+@supports (width: 1cqw) { @media (min-width: 768px) { #plus-zone .hero-pz.hero-tall .hero-copy h2 { font-size: clamp(1.3rem, 2.6cqw, 2.5rem); } #plus-zone .hero-pz.hero-tall .hero-copy .hero-p { font-size: clamp(.78rem, 1.15cqw, 1rem); } } }
+/* maskot Zed & Zoe: strip lebih ramping, sekarang di bawah tab */
+#plus-zone .pz-chat { margin-top: .75rem; padding: .5rem .8rem; gap: .5rem; }
+#plus-zone .pz-av { width: 3.3rem; }
+#plus-zone .pz-av img { height: 4.4rem; }
+#plus-zone .pz-bubble { padding: .55rem .85rem; }
+#plus-zone .pz-bubble p { margin: .1rem 0 0; font-size: .9rem; line-height: 1.4; }
+#plus-zone .pz-tabs { margin-top: 1rem; }
+#plus-zone .pz-panel { margin-top: .9rem; }
+
+/* 4. Petunjuk 3 langkah (hilang setelah login) */
+.pl-howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: none; }
+.pl-howto[hidden] { display: none; }
+.pl-howto li { display: flex; align-items: center; gap: .65rem; padding: .6rem .8rem; border-radius: 1rem; background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 4px 12px rgba(23,64,122,.07); }
+.pl-howto b { display: grid; place-items: center; flex: 0 0 auto; width: 1.7rem; height: 1.7rem; border-radius: 9999px; font-size: .85rem; color: #fff; background: linear-gradient(135deg, #6d5bd0, #e8700a); }
+.pl-howto span { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.pl-howto strong { font-size: .84rem; font-weight: 800; color: var(--navy); }
+.pl-howto small { font-size: .72rem; color: #64748b; }
+@media (max-width: 700px) { .pl-howto { gap: .4rem; } .pl-howto li { flex-direction: column; justify-content: flex-start; gap: .3rem; padding: .55rem .35rem; text-align: center; } .pl-howto small { display: none; } .pl-howto strong { font-size: .74rem; } }
+
+/* 2. Rak: kartu sama tinggi, tombol selalu di bawah, rak rata tengah bila bukunya sedikit */
+.pl-meta { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.pl-meta .pl-chips { margin-bottom: .7rem; }
+.pl-meta .pl-read { margin-top: auto; }
+@media (min-width: 900px) { .pl-shelf { grid-template-columns: repeat(auto-fit, minmax(12rem, 15rem)); justify-content: center; } }
+
+/* 3. Buku Utama: kartu "Yang akan kamu pelajari" di sisi kanan */
+.pl-learn { align-self: stretch; display: flex; flex-direction: column; gap: .5rem; padding: .9rem 1rem; border-radius: 1.2rem; background: rgba(255,255,255,.65); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(23,64,122,.08); }
+.pl-learn h5 { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--pl-lav-ink); }
+.pl-learn ul { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.pl-learn button { display: flex; align-items: baseline; gap: .5rem; width: 100%; padding: .4rem .55rem; border: 0; border-radius: .7rem; cursor: pointer; font: inherit; font-size: .8rem; text-align: left; color: #334155; background: rgba(109,91,208,.07); transition: background .15s, transform .15s; }
+.pl-learn button:hover { background: rgba(109,91,208,.16); transform: translateX(2px); }
+.pl-learn button:focus-visible { outline: 3px solid #f47c20; outline-offset: 2px; }
+.pl-learn button b { flex: 0 0 auto; min-width: 1.9rem; font-weight: 800; color: var(--pl-lav-ink); }
+.pl-learn button span { min-width: 0; flex: 1 1 auto; }
+.pl-learn button i { flex: 0 0 auto; font-style: normal; font-size: .7rem; color: #64748b; }
+.pl-learn p { margin: auto 0 0; font-size: .72rem; color: #64748b; }
+@media (min-width: 1000px) { .pl-hero.ada-belajar { grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr) minmax(15rem, 21rem); } }
+@media (max-width: 999px) { .pl-hero.ada-belajar .pl-learn { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .pl-learn { text-align: left; } }
+
 /* ============ @@HERO ===== Hero banner semua tab (judul di sisi kiri, seperti Beranda) ============ */
 .hero-eyebrow { display: inline-flex; align-items: center; gap: .4rem; width: fit-content; margin-bottom: .7rem; padding: .28rem .85rem; border-radius: 9999px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .hero-tags { display: none; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
@@ -527,7 +863,7 @@ body { padding-bottom: 6rem; }
   </div>
 
   <!-- @@HEADER ============ NAVBAR (sticky glass) ============ -->
-  <header class="sticky top-0 z-50 px-4 pt-3 sm:px-6 lg:px-8 sm:pt-4">
+  <header id="hdr-utama" class="sticky top-0 z-50 px-4 pt-3 sm:px-6 lg:px-8 sm:pt-4">
     <nav class="glass-nav mx-auto flex max-w-[96rem] items-center justify-between gap-3 rounded-2xl px-3 py-2 sm:px-5" aria-label="Navigasi utama">
       <a href="#beranda" class="flex items-center" aria-label="Bimbingan Belajar PLUS, ke Beranda"><img data-aset="logo_biru" alt="Logo Bimbel PLUS" width="310" height="130" class="h-9 w-auto sm:h-11"></a>
       <ul class="hidden items-center gap-1 md:flex">
@@ -537,6 +873,30 @@ body { padding-bottom: 6rem; }
         <li><a href="#plus-zone" class="nav-link pz-nav-highlight" data-nav="pluszone"><span class="pz-dot" aria-hidden="true"></span>PLUS Zone<span class="pz-badge">App</span></a></li>
         <li><a href="#testimoni" class="nav-link" data-nav="testimoni">Testimoni</a></li>
       </ul>
+    </nav>
+  </header>
+
+  <!-- @@PLUSLIBRARY ============ HEADER MODE PLUS ZONE (tampil hanya saat tab PLUS Zone terbuka) ============ -->
+  <header id="pz-head" class="sticky top-0 z-50 px-4 pt-3 sm:px-6 lg:px-8 sm:pt-4">
+    <nav class="glass-nav mx-auto flex max-w-[96rem] items-center justify-between gap-3 rounded-2xl px-3 py-2 sm:px-5" aria-label="Navigasi PLUS Zone">
+      <a href="#plus-zone" class="pz-brand" aria-label="PLUS Zone by Bimbel PLUS Nglimut">
+        <img data-aset="logo_biru" src="https://lh3.googleusercontent.com/d/1vMAAmlrs9c5u3Hr2uYfhTP0bSmZqSNae=w400" alt="" width="310" height="130" decoding="async">
+        <span><em>PLUS ZONE</em><small>by Bimbel PLUS Nglimut</small></span>
+      </a>
+      <div class="pz-right">
+        <nav class="pz-sw-inline" aria-label="Akses cepat web Bimbel PLUS">
+          <a href="#beranda" data-pzsw="beranda">🏠 Beranda</a>
+          <a href="https://bimbelplusnglimut.github.io/orangtua/" data-pzsw="ortu" rel="noopener">👨‍👩‍👧 Cek Perkembangan Anak</a>
+        </nav>
+        <details class="pz-sw-menu" id="pz-sw-menu">
+          <summary aria-label="Akses cepat web Bimbel PLUS"><span aria-hidden="true">⚡</span><span class="lbl">Akses Cepat</span><span aria-hidden="true">▾</span></summary>
+          <div class="pz-sw-pop">
+            <a href="#beranda">🏠 Beranda</a>
+            <a href="https://bimbelplusnglimut.github.io/orangtua/" rel="noopener">👨‍👩‍👧 Cek Perkembangan Anak</a>
+          </div>
+        </details>
+        <div class="pz-acc" id="pz-acc" aria-live="polite"></div>
+      </div>
     </nav>
   </header>
 
@@ -562,7 +922,7 @@ body { padding-bottom: 6rem; }
             <a href="#pendaftaran" class="btn-primary">Daftar Sekarang</a>
             <a href="#jadwal" class="btn-ghost-light">Cek Jadwal Kelas</a>
           </div>
-          <a href="#plus-zone" class="pz-hero-pill fade-up"><i aria-hidden="true">⚡</i>Baru: PLUS Zone, aplikasi belajar interaktif dari rumah ↗</a>
+          <a href="#plus-zone" class="pz-hero-pill fade-up"><i aria-hidden="true">⚡</i>Baru: PLUS Zone, aplikasi belajar dan buku digital dari rumah ↗</a>
         </div>
         <img data-aset="banner_login_d" alt="Maskot robot Bimbel PLUS bersama guru dan murid di ruang kelas" width="1856" height="576" class="hero-img-d" decoding="async">
         <img data-aset="banner_login_m" alt="Maskot robot Bimbel PLUS bersama guru dan murid di ruang kelas" width="1000" height="558" class="hero-img-m" decoding="async">
@@ -648,28 +1008,28 @@ body { padding-bottom: 6rem; }
     <section id="keunggulan" class="mx-auto max-w-[100rem] px-4 pb-10 pt-6 sm:px-6 lg:px-8" aria-labelledby="judul-keunggulan">
       <div class="text-center">
         <span class="eyebrow">Mengapa PLUS</span>
-        <h2 id="judul-keunggulan" class="mx-auto mt-3 max-w-2xl font-display text-3xl font-bold text-plus-navy sm:text-4xl">Belajar lebih terarah, nyaman, dan terpantau</h2>
-        <p class="mx-auto mt-2 max-w-xl text-slate-600">Kelas dibuat kecil dan fasilitasnya dipilih supaya anak fokus, sementara orang tua tahu perkembangan belajarnya.</p>
+        <h2 id="judul-keunggulan" class="mx-auto mt-3 max-w-2xl font-display text-3xl font-bold text-plus-navy sm:text-4xl">Anak nyaman belajar, orang tua tenang memantau</h2>
+        <p class="mx-auto mt-2 max-w-xl text-slate-600">Kami menjaga kelas tetap kecil dan memilih fasilitas yang mendukung, supaya anak bisa fokus belajar dan Anda selalu tahu sejauh mana kemajuannya.</p>
       </div>
 
       <div class="mt-8 grid gap-6 lg:grid-cols-5">
         <div class="glass-strong rounded-3xl p-6 sm:p-8 lg:col-span-3">
           <h3 class="font-display text-xl font-bold">Keunggulan utama</h3>
           <ul class="mt-3 divide-y divide-slate-300/60">
-            <li class="flex gap-4 py-4"><span class="icon-box" aria-hidden="true">👩‍🏫</span><div><p class="font-bold">Rasio 1:4</p><p class="text-sm text-slate-600">Satu guru membimbing maksimal 4 murid, sehingga setiap anak mendapat perhatian penuh.</p></div></li>
-            <li class="flex gap-4 py-4"><span class="icon-box" aria-hidden="true">📘</span><div><p class="font-bold">Materi terstruktur</p><p class="text-sm text-slate-600">Materi disusun bertahap sesuai jenjang, dari dasar sampai pendalaman.</p></div></li>
-            <li class="flex gap-4 py-4"><span class="icon-box" aria-hidden="true">📈</span><div><p class="font-bold">Monitoring akademik</p><p class="text-sm text-slate-600">Perkembangan nilai dan kemampuan murid dicatat dan dilaporkan ke orang tua.</p></div></li>
-            <li class="flex gap-4 py-4"><span class="icon-box" aria-hidden="true">🎓</span><div><p class="font-bold">Bimbingan lanjutan</p><p class="text-sm text-slate-600">Murid yang butuh penguatan atau ingin naik level bisa lanjut ke bimbingan tambahan.</p></div></li>
+            <li class="flex gap-4 py-4"><span class="icon-box" aria-hidden="true">👩‍🏫</span><div><p class="font-bold">Kelas kecil, rasio 1:4</p><p class="text-sm text-slate-600">Satu guru mendampingi maksimal 4 murid, jadi guru benar-benar mengenal cara belajar dan kebutuhan tiap anak.</p></div></li>
+            <li class="flex gap-4 py-4"><span class="icon-box" aria-hidden="true">📘</span><div><p class="font-bold">Materi bertahap</p><p class="text-sm text-slate-600">Materi disusun sesuai jenjang, dimulai dari dasar lalu pelan-pelan ke pendalaman, supaya anak tidak merasa dikejar-kejar.</p></div></li>
+            <li class="flex gap-4 py-4"><span class="icon-box" aria-hidden="true">📈</span><div><p class="font-bold">Perkembangan terpantau</p><p class="text-sm text-slate-600">Nilai dan kemampuan anak kami catat dan laporkan ke orang tua, jadi Anda tahu mana yang sudah baik dan mana yang perlu dibantu.</p></div></li>
+            <li class="flex gap-4 py-4"><span class="icon-box" aria-hidden="true">🎓</span><div><p class="font-bold">Bimbingan lanjutan</p><p class="text-sm text-slate-600">Butuh penguatan di materi tertentu, atau ingin naik level? Anak bisa lanjut ke bimbingan tambahan sesuai kebutuhannya.</p></div></li>
           </ul>
         </div>
 
         <div class="glass rounded-3xl p-6 sm:p-8 lg:col-span-2">
           <h3 class="font-display text-xl font-bold">Fasilitas belajar</h3>
           <ul class="mt-4 grid grid-cols-2 gap-3">
-            <li class="rounded-2xl bg-white/70 p-4"><span class="text-2xl" aria-hidden="true">❄️</span><p class="mt-2 font-bold">Ruangan sejuk</p><p class="text-sm text-slate-600">Nyaman untuk belajar lama.</p></li>
-            <li class="rounded-2xl bg-white/70 p-4"><span class="text-2xl" aria-hidden="true">🔬</span><p class="mt-2 font-bold">Kit eksperimen sains</p><p class="text-sm text-slate-600">Praktik langsung, bukan hanya teori.</p></li>
-            <li class="rounded-2xl bg-white/70 p-4"><span class="text-2xl" aria-hidden="true">📺</span><p class="mt-2 font-bold">Media TV interaktif</p><p class="text-sm text-slate-600">Materi tampil visual dan menarik.</p></li>
-            <li class="rounded-2xl bg-white/70 p-4"><a href="#plus-zone" class="pz-fas"><span class="text-2xl" aria-hidden="true">⚡</span><p class="mt-2 font-bold">PLUS Zone</p><p class="text-sm text-slate-600">Aplikasi web belajar interaktif, bahan bacaan digital, dan simulasi soal mandiri dari rumah.</p></a></li>
+            <li class="rounded-2xl bg-white/70 p-4"><span class="text-2xl" aria-hidden="true">❄️</span><p class="mt-2 font-bold">Ruangan sejuk</p><p class="text-sm text-slate-600">Anak nyaman belajar dan tidak cepat lelah.</p></li>
+            <li class="rounded-2xl bg-white/70 p-4"><span class="text-2xl" aria-hidden="true">🔬</span><p class="mt-2 font-bold">Kit eksperimen sains</p><p class="text-sm text-slate-600">Anak mencoba sendiri, jadi konsep sains lebih mudah dipahami.</p></li>
+            <li class="rounded-2xl bg-white/70 p-4"><span class="text-2xl" aria-hidden="true">📺</span><p class="mt-2 font-bold">Media TV interaktif</p><p class="text-sm text-slate-600">Materi tampil dengan visual yang menarik perhatian.</p></li>
+            <li class="rounded-2xl bg-white/70 p-4"><a href="#plus-zone" class="pz-fas"><span class="text-2xl" aria-hidden="true">⚡</span><p class="mt-2 font-bold">PLUS Zone</p><p class="text-sm text-slate-600">Latihan interaktif, buku digital, dan simulasi soal mandiri yang bisa dipakai anak dari rumah.</p></a></li>
           </ul>
         </div>
       </div>
@@ -679,17 +1039,17 @@ body { padding-bottom: 6rem; }
     <section id="tentang" class="mx-auto max-w-[100rem] px-4 pb-10 pt-6 sm:px-6 lg:px-8" aria-labelledby="judul-tentang">
       <div class="glass rounded-3xl p-6 sm:p-8">
         <span class="eyebrow">Tentang kami</span>
-        <h2 id="judul-tentang" class="mt-3 font-display text-2xl font-bold text-plus-navy sm:text-3xl">Bimbingan belajar TK sampai SMA di Nglimut, Limbangan, Kendal</h2>
-        <p class="mt-3 max-w-3xl leading-relaxed text-slate-700">Bimbel PLUS membimbing anak TK, SD, SMP, dan SMA di Limbangan, Kendal. Kelas dibuat kecil (satu guru untuk maksimal 4 murid), materi disusun bertahap, dan perkembangan belajar dilaporkan kepada orang tua.</p>
+        <h2 id="judul-tentang" class="mt-3 font-display text-2xl font-bold text-plus-navy sm:text-3xl">Bimbel PLUS, teman belajar anak TK sampai SMA di Limbangan, Kendal</h2>
+        <p class="mt-3 max-w-3xl leading-relaxed text-slate-700">Bimbel PLUS adalah tempat belajar untuk anak TK, SD, SMP, dan SMA di Nglimut, Limbangan, Kendal. Kami menjaga kelas tetap kecil (satu guru untuk maksimal 4 murid), menyusun materi secara bertahap sesuai jenjang, dan melaporkan perkembangan belajar kepada orang tua. Tujuannya sederhana: setiap anak merasa didampingi dan terus berkembang dengan caranya sendiri, karena potensinya layak dapat “PLUS”.</p>
         <h3 class="mt-6 font-display text-xl font-bold">Pertanyaan yang sering diajukan</h3>
         <div class="mt-3 grid gap-3 md:grid-cols-2">
-          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Apa itu Bimbel PLUS?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Bimbel PLUS adalah bimbingan belajar di Nglimut, Limbangan, Kendal, Jawa Tengah untuk anak TK sampai SMA. Belajar berlangsung di kelas kecil dengan materi yang disusun bertahap sesuai jenjang.</p></div>
-          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Di mana lokasi Bimbel PLUS?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Jl. Gonoharjo RT 01 RW 01, Nglimut, Limbangan, Kendal, Jawa Tengah (kode plus V85G+J3M). Petunjuk arah ada di Google Maps lewat tautan di bagian bawah halaman ini.</p></div>
-          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Program apa saja yang tersedia?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Kelas Tunas Cerdas untuk TK A dan TK B, Kelas Pintar Utama untuk SD kelas 1–6, dan Kelas Prestasi Unggul untuk SMP dan SMA. Jadwal kelas yang sedang dibuka bisa dilihat di menu Jadwal.</p></div>
-          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Berapa murid dalam satu kelas?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Rasio guru dan murid 1:4, yaitu satu guru membimbing maksimal 4 murid, supaya setiap anak mendapat perhatian.</p></div>
-          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Bagaimana orang tua memantau perkembangan anak?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Perkembangan nilai dan kemampuan murid dicatat dan dilaporkan ke orang tua. Orang tua juga bisa membuka Web Orang Tua dari halaman Pendaftaran.</p></div>
-          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Apa itu PLUS Zone?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">PLUS Zone adalah aplikasi web belajar interaktif dengan bahan bacaan digital dan simulasi soal mandiri yang bisa dipakai anak dari rumah, dengan pendamping maskot Zed dan Zoe.</p></div>
-          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Bagaimana cara mendaftar?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Buka menu Pendaftaran, isi data murid dan pilih kelas atau jadwal, lalu data dikirim ke admin lewat WhatsApp. Pertanyaan seputar biaya dan kursi yang masih tersedia bisa ditanyakan langsung ke admin.</p></div>
+          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Apa itu Bimbel PLUS?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Bimbel PLUS adalah bimbingan belajar di Nglimut, Limbangan, Kendal, Jawa Tengah untuk anak TK sampai SMA. Anak belajar di kelas kecil dengan materi yang disusun bertahap sesuai jenjangnya.</p></div>
+          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Di mana lokasi Bimbel PLUS?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Kami ada di Jl. Gonoharjo RT 01 RW 01, Nglimut, Limbangan, Kendal, Jawa Tengah (kode plus V85G+J3M). Untuk petunjuk arah, buka Google Maps lewat tautan di bagian bawah halaman ini.</p></div>
+          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Program apa saja yang tersedia?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Ada tiga kelas: Tunas Cerdas untuk TK A dan TK B, Pintar Utama untuk SD kelas 1–6, dan Prestasi Unggul untuk SMP dan SMA. Kelas yang sedang dibuka bisa Anda lihat di menu Jadwal.</p></div>
+          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Berapa murid dalam satu kelas?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Satu guru membimbing maksimal 4 murid (rasio 1:4), jadi setiap anak mendapat perhatian dan bisa dibimbing sesuai kebutuhannya.</p></div>
+          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Bagaimana orang tua memantau perkembangan anak?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Nilai dan kemampuan anak kami catat dan laporkan kepada orang tua. Anda juga bisa membuka Web Orang Tua dari halaman Pendaftaran untuk melihat perkembangannya.</p></div>
+          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Apa itu PLUS Zone?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">PLUS Zone adalah ruang belajar digital Bimbel PLUS. Isinya aplikasi latihan interaktif (PLUS LAB) dan buku materi digital (PLUS LIBRARY) yang bisa dipakai anak dari rumah, ditemani maskot Zed dan Zoe. Buku digital dibuka dengan kartu ID murid.</p></div>
+          <div class="rounded-2xl bg-white/70 p-5"><h3 class="font-display text-lg font-bold text-plus-navy">Bagaimana cara mendaftar?</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-700">Buka menu Pendaftaran, isi data murid, lalu pilih kelas atau jadwalnya. Datanya akan terkirim ke admin lewat WhatsApp. Untuk biaya dan kursi yang masih tersedia, silakan tanya langsung ke admin, kami senang membantu.</p></div>
         </div>
       </div>
     </section>
@@ -935,31 +1295,75 @@ body { padding-bottom: 6rem; }
     <!-- @@PLUSZONE ============ PLUS ZONE: aplikasi belajar interaktif (data dari Web Admin) ============ -->
     <div class="halaman" id="hal-pluszone" data-halaman="pluszone">
     <section id="plus-zone" class="mx-auto max-w-[100rem] px-4 pb-10 pt-6 sm:px-6 lg:px-8" aria-labelledby="pz-judul">
-      <div class="hero-banner hero-t-zone hero-tall">
+      <div class="hero-banner hero-t-zone hero-tall hero-pz">
         <div class="hero-copy">
-          <span class="hero-eyebrow fade-up">⚡ PLUS Zone</span>
-          <h2 id="pz-judul" class="fade-up delay-1">Aplikasi belajar interaktif, <span class="hero-mark">langsung dari rumah</span></h2>
-          <p class="hero-p fade-up delay-2">Latihan soal mandiri, simulasi, dan bahan belajar digital dari Bimbel PLUS.</p>
-          <div class="hero-tags" aria-hidden="true"><span>📝 Soal mandiri</span><span>🧪 Simulasi</span><span>📚 Bahan digital</span></div>
+          <span class="hero-eyebrow fade-up" id="pz-h-eb">⚡ PLUS Zone</span>
+          <h2 id="pz-judul" class="fade-up delay-1">Belajar interaktif dan baca buku digital, <span class="hero-mark">langsung dari rumah</span></h2>
+          <p class="hero-p fade-up delay-2" id="pz-h-p">PLUS LAB untuk latihan dan simulasi mandiri, PLUS LIBRARY untuk buku materi digital Bimbel PLUS yang bisa dibaca seperti buku sungguhan.</p>
+          <div class="hero-tags" id="pz-h-tags" aria-hidden="true"><span>🧪 PLUS LAB</span><span>📚 PLUS LIBRARY</span><span>📖 Flipbook 3D</span></div>
         </div>
         <img data-aset="hero_zone_d" alt="Maskot Zed dan Zoe di ruang kelas digital PLUS Zone" width="1584" height="672" class="hero-img-d" decoding="async">
         <img data-aset="hero_zone_m" alt="Maskot Zed dan Zoe di ruang kelas digital PLUS Zone" width="800" height="1071" class="hero-img-m" decoding="async">
       </div>
 
-      <div class="pz-chat" id="pz-chat" aria-live="polite">
+
+      <!-- @@PLUSLIBRARY Pilihan ruang: PLUS LAB (aplikasi) | PLUS LIBRARY (buku digital) -->
+      <div class="pz-tabs" role="tablist" aria-label="Pilih ruang PLUS Zone">
+        <button type="button" class="pz-tab" id="pz-tab-lab" role="tab" data-tab="lab" aria-selected="true" aria-controls="pz-panel-lab"><span class="pz-tab-ic" aria-hidden="true">🧪</span><span><b>PLUS LAB</b><small>Aplikasi belajar interaktif</small></span></button>
+        <button type="button" class="pz-tab" id="pz-tab-lib" role="tab" data-tab="lib" aria-selected="false" aria-controls="pz-panel-lib" tabindex="-1"><span class="pz-tab-ic" aria-hidden="true">📚</span><span><b>PLUS LIBRARY</b><small>Perpustakaan buku digital</small></span></button>
+      </div>
+
+            <div class="pz-chat" id="pz-chat" aria-live="polite">
         <figure class="pz-av pz-av-zed pz-on" id="pz-av-zed"><img id="pz-img-zed" alt="Zed, maskot robot biru-putih" width="260" height="348"><figcaption>ZED</figcaption></figure>
         <div class="pz-bubble" id="pz-bubble" data-who="zed"><b id="pz-who">Zed</b><p id="pz-say">Siap menjelajah? Pilih aplikasi, lalu taklukkan tantangannya!</p></div>
         <figure class="pz-av pz-av-zoe" id="pz-av-zoe"><img id="pz-img-zoe" alt="Zoe, maskot robot oranye-emas" width="260" height="348"><figcaption>ZOE</figcaption></figure>
       </div>
 
-      <div class="pz-tools">
-        <div class="pz-search"><span aria-hidden="true">🔎</span><input id="pz-q" type="search" maxlength="60" placeholder="Cari aplikasi, mapel, atau kata kunci…" aria-label="Cari aplikasi PLUS Zone" autocomplete="off"><button type="button" id="pz-q-hapus" aria-label="Hapus pencarian">✕</button></div>
-        <div class="pz-filrow" role="group" aria-label="Filter jenjang"><span>Jenjang</span><span id="pz-f-jenjang" style="display:contents;margin:0"></span></div>
-        <div class="pz-filrow" role="group" aria-label="Filter mapel"><span>Mapel</span><span id="pz-f-mapel" style="display:contents;margin:0"></span></div>
+      <!-- ============ TAB 1: PLUS LAB ============ -->
+      <div class="pz-panel" id="pz-panel-lab" role="tabpanel" aria-labelledby="pz-tab-lab">
+        <div class="pz-tools">
+          <div class="pz-search"><span aria-hidden="true">🔎</span><input id="pz-q" type="search" maxlength="60" placeholder="Cari aplikasi, mapel, atau kata kunci…" aria-label="Cari aplikasi PLUS LAB" autocomplete="off"><button type="button" id="pz-q-hapus" aria-label="Hapus pencarian">✕</button></div>
+          <div class="pz-filrow" role="group" aria-label="Filter jenjang"><span>Jenjang</span><span id="pz-f-jenjang" style="display:contents;margin:0"></span></div>
+          <div class="pz-filrow" role="group" aria-label="Filter mapel"><span>Mapel</span><span id="pz-f-mapel" style="display:contents;margin:0"></span></div>
+        </div>
+
+        <div class="pz-status" id="pz-status" role="status" aria-live="polite"></div>
+        <div class="pz-grid" id="pz-grid"></div>
       </div>
 
-      <div class="pz-status" id="pz-status" role="status" aria-live="polite"></div>
-      <div class="pz-grid" id="pz-grid"></div>
+      <!-- ============ TAB 2: PLUS LIBRARY ============ -->
+      <div class="pz-panel" id="pz-panel-lib" role="tabpanel" aria-labelledby="pz-tab-lib" hidden>
+        <ol class="pl-howto" id="pl-howto" aria-label="Cara membaca buku">
+          <li><b>1</b><span><strong>Pilih buku</strong><small>Lihat rak di bawah</small></span></li>
+          <li><b>2</b><span><strong>Masuk dengan kartu ID</strong><small>Scan QR, unggah foto kartu, atau ID + password</small></span></li>
+          <li><b>3</b><span><strong>Baca &amp; lompat bab</strong><small>Pakai Daftar Isi di dalam buku</small></span></li>
+        </ol>
+
+        <section class="pl-feat" aria-labelledby="pl-feat-judul">
+          <div class="pl-feat-head">
+            <div>
+              <span class="pl-eyebrow">⭐ Pilihan Zed &amp; Zoe</span>
+              <h3 id="pl-feat-judul">Buku Unggulan Semester Ini</h3>
+            </div>
+            <div class="pl-seg" role="group" aria-label="Model tampilan buku unggulan">
+              <button type="button" id="pl-v-utama" data-v="utama" aria-pressed="true">📖 Buku Utama</button>
+              <button type="button" id="pl-v-top3" data-v="top3" aria-pressed="false">🏆 Top 3</button>
+            </div>
+          </div>
+          <div class="pl-feat-body" id="pl-feat-utama"></div>
+          <div class="pl-podium" id="pl-feat-top3" hidden></div>
+        </section>
+
+        <section class="pl-find" aria-label="Cari dan saring buku">
+          <div class="pz-search"><span aria-hidden="true">🔎</span><input id="pl-q" type="search" maxlength="60" placeholder="Cari judul buku, kode sub bab, atau topik materi…" aria-label="Cari judul buku, kode sub bab, atau topik materi" autocomplete="off"><button type="button" id="pl-q-hapus" aria-label="Hapus pencarian">✕</button></div>
+          <div class="pz-filrow" role="group" aria-label="Filter jenjang buku"><span>Jenjang</span><span id="pl-f-jenjang" style="display:contents;margin:0"></span></div>
+          <div class="pz-filrow" role="group" aria-label="Filter mapel buku"><span>Mapel</span><span id="pl-f-mapel" style="display:contents;margin:0"></span></div>
+          <div class="pl-count" id="pl-count" role="status" aria-live="polite"></div>
+        </section>
+
+        <div class="pl-shelf" id="pl-shelf" aria-label="Rak buku PLUS LIBRARY"></div>
+        <p class="pl-note" id="pl-note" hidden></p>
+      </div>
     </section>
     </div>
 
@@ -1057,9 +1461,114 @@ body { padding-bottom: 6rem; }
 
     <div class="mx-auto mt-8 flex max-w-[96rem] flex-col gap-1.5 border-t border-white/20 pt-4 text-xs text-white/75 sm:flex-row sm:items-center sm:justify-between">
       <p>© <span id="tahun">2026</span> Bimbel by PLUS. All Rights Reserved.</p>
-      <a href="https://maps.app.goo.gl/hFyuowFDSqh1hWuPA" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-white"><span aria-hidden="true">📍</span>Nglimut, Limbangan, Kendal, Jawa Tengah</a>
+      <a href="https://maps.app.goo.gl/hFyuowFDSqh1hWuPA" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[2.5rem] items-center gap-1.5 hover:text-white"><span aria-hidden="true">📍</span>Nglimut, Limbangan, Kendal, Jawa Tengah</a>
     </div>
   </footer>
+
+  <!-- @@PLUSLIBRARY ============ FOOTER MODE PLUS ZONE: 3 kolom (menumpuk di HP) ============ -->
+  <footer id="pz-foot" class="rounded-t-[2.5rem] bg-gradient-to-br from-[#0f2d5a] to-[#17407a] px-4 pb-6 pt-8 text-white sm:px-6 lg:px-8">
+    <div class="pz-f3 mx-auto max-w-[96rem]">
+      <p>Copyright ©BimbelPLUSNglimut</p>
+      <p class="mid">Karena Potensimu layak dapat “PLUS”</p>
+      <p>Designed by ©KreasiCahNdeso</p>
+    </div>
+  </footer>
+
+  <!-- @@PLUSLIBRARY ============ MODAL LOGIN PLUS LIBRARY ============ -->
+  <div class="pl-modal" id="pl-login" role="dialog" aria-modal="true" aria-labelledby="pl-login-judul" hidden>
+    <div class="pl-dlg">
+      <button type="button" class="pl-x" id="pl-login-x" aria-label="Tutup jendela masuk">✕</button>
+      <h3 id="pl-login-judul">🔐 Masuk untuk membaca</h3>
+      <p class="pl-lead" id="pl-login-lead">Isi buku hanya bisa dibuka oleh murid atau orang tua terdaftar, dan pengajar.</p>
+      <div class="pl-roles" role="tablist" aria-label="Jenis akun">
+        <button type="button" role="tab" id="pl-r-siswa" data-r="siswa" aria-selected="true">👧🧒 Murid / Orang Tua</button>
+        <button type="button" role="tab" id="pl-r-admin" data-r="admin" aria-selected="false" tabindex="-1">🧑‍🏫 Admin / Pengajar</button>
+      </div>
+
+      <div id="pl-p-siswa">
+        <div class="pl-ways" role="group" aria-label="Cara masuk murid">
+          <button type="button" data-w="scan" aria-pressed="true">📷 Scan QR</button>
+          <button type="button" data-w="unggah" aria-pressed="false">🖼️ Unggah QR Kartu ID</button>
+          <button type="button" data-w="pw" aria-pressed="false">🔑 ID + Password</button>
+        </div>
+
+        <div class="pl-way" id="pl-w-scan">
+          <div class="pl-cam"><video id="pl-video" playsinline muted></video><div class="pl-frame" aria-hidden="true"></div><div class="pl-camtxt" id="pl-camtxt">Arahkan QR pada kartu ID ke kamera</div></div>
+          <button type="button" class="pl-go sec" id="pl-cam-ulang" hidden>↻ Coba nyalakan kamera lagi</button>
+        </div>
+
+        <div class="pl-way" id="pl-w-unggah" hidden>
+          <label class="pl-drop" for="pl-file"><span aria-hidden="true" style="font-size:1.6rem">📇</span><span>Pilih foto atau tangkapan layar kartu ID</span><small>Pastikan QR terlihat utuh dan jelas</small><input type="file" id="pl-file" accept="image/*"></label>
+        </div>
+
+        <form class="pl-way" id="pl-w-pin" autocomplete="off" hidden>
+          <p>Kartu terbaca ✅ Masukkan PIN / password orang tua.</p>
+          <div class="pl-field"><label for="pl-pin">PIN / password</label><div class="pl-pw"><input id="pl-pin" type="password" maxlength="64" autocomplete="current-password" required><button type="button" data-eye="pl-pin" aria-label="Tampilkan atau sembunyikan PIN">👁️</button></div></div>
+          <button type="submit" class="pl-go">Masuk</button>
+        </form>
+
+        <form class="pl-way" id="pl-w-pw" autocomplete="off" hidden>
+          <div class="pl-field"><label for="pl-id">ID Siswa (sesuai kartu ID)</label><input id="pl-id" name="id" type="text" inputmode="text" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="Contoh: PLUS001M" required></div>
+          <div class="pl-field"><label for="pl-pw-s">Password</label><div class="pl-pw"><input id="pl-pw-s" name="pw" type="password" maxlength="64" autocomplete="current-password" required><button type="button" data-eye="pl-pw-s" aria-label="Tampilkan atau sembunyikan password">👁️</button></div></div>
+          <button type="submit" class="pl-go">Masuk</button>
+        </form>
+        <p class="pl-info" id="pl-info-siswa">Kamera tidak bisa dipakai? Pilih <b>Unggah QR Kartu ID</b> atau <b>ID + Password</b>. Password sama dengan yang dipakai di web Cek Perkembangan Anak.</p>
+      </div>
+
+      <form id="pl-p-admin" autocomplete="off" hidden>
+        <p class="pl-info" style="margin-top:.9rem">Khusus pengajar/admin. Setelah masuk, bagian <b>Kunci Jawaban</b> otomatis terbuka.</p>
+        <div class="pl-field"><label for="pl-pw-a">Password Admin / Pengajar</label><div class="pl-pw"><input id="pl-pw-a" name="pw" type="password" maxlength="64" autocomplete="current-password" required><button type="button" data-eye="pl-pw-a" aria-label="Tampilkan atau sembunyikan password">👁️</button></div></div>
+        <button type="submit" class="pl-go">Masuk sebagai Pengajar</button>
+      </form>
+
+      <p class="pl-err" id="pl-err" role="alert"></p>
+
+      <div class="pl-dev" id="pl-dev" hidden>
+        <p>🧪 Mode uji lokal (hanya muncul di localhost, tidak ada di situs asli)</p>
+        <div><button type="button" data-dev="siswa">Masuk uji sebagai Murid</button><button type="button" data-dev="admin">Masuk uji sebagai Pengajar</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- @@PLUSLIBRARY ============ RUANG BACA 3D FLIPBOOK (PDF.js) ============ -->
+  <div class="pl-reader" id="pl-reader" role="dialog" aria-modal="true" aria-labelledby="pl-r-judul" hidden>
+    <div class="pl-rbar">
+      <button type="button" class="pl-rb" id="pl-r-tutup" aria-label="Tutup buku">✕<span class="lbl">Tutup</span></button>
+      <button type="button" class="pl-rb" id="pl-r-toc" aria-expanded="true" aria-controls="pl-toc" aria-label="Daftar isi">☰<span class="lbl">Daftar Isi</span></button>
+      <h3 id="pl-r-judul"><span id="pl-r-j">Buku</span><small id="pl-r-s"></small></h3>
+      <div class="pl-rgroup" role="group" aria-label="Jumlah halaman tampil">
+        <button type="button" class="pl-rb" id="pl-r-m1" data-m="1" aria-pressed="false" aria-label="Tampilkan 1 halaman">▯<span class="lbl">1 Hal</span></button>
+        <button type="button" class="pl-rb" id="pl-r-m2" data-m="2" aria-pressed="true" aria-label="Tampilkan 2 halaman berdampingan">▯▯<span class="lbl">2 Hal</span></button>
+      </div>
+      <div class="pl-rgroup" role="group" aria-label="Zoom">
+        <button type="button" class="pl-rb" id="pl-r-zm" aria-label="Perkecil">−</button>
+        <button type="button" class="pl-rb" id="pl-r-zr" aria-label="Atur ulang zoom" style="min-width:3.4rem">100%</button>
+        <button type="button" class="pl-rb" id="pl-r-zp" aria-label="Perbesar">+</button>
+      </div>
+      <button type="button" class="pl-rb" id="pl-r-fs" aria-label="Layar penuh" aria-pressed="false">⛶<span class="lbl">Layar penuh</span></button>
+    </div>
+    <div class="pl-rbody">
+      <aside class="pl-toc" id="pl-toc" aria-label="Daftar isi buku">
+        <header>Daftar Isi<small id="pl-toc-sub"></small></header>
+        <ol id="pl-toc-list"></ol>
+      </aside>
+      <div class="pl-stage" id="pl-stage" tabindex="0" aria-label="Halaman buku. Gunakan tombol panah kiri dan kanan untuk membalik halaman.">
+        <div class="pl-book3d" id="pl-book"></div>
+      </div>
+      <div class="pl-where" id="pl-where" aria-live="polite"></div>
+      <div class="pl-load" id="pl-load"><span class="pz-spin" aria-hidden="true"></span><p id="pl-load-txt">Menyiapkan buku…</p><button type="button" class="pl-rb" id="pl-load-x" hidden>Tutup</button></div>
+    </div>
+    <div class="pl-rnav">
+      <button type="button" class="pl-rb" id="pl-r-prev" aria-label="Halaman sebelumnya">◀<span class="lbl">Prev</span></button>
+      <form class="pl-jump" id="pl-jump" autocomplete="off" novalidate>
+        <label for="pl-jump-in">Hal</label>
+        <input id="pl-jump-in" type="number" inputmode="numeric" min="1" step="1" aria-label="Nomor halaman tujuan">
+        <span aria-hidden="true">/</span><span id="pl-total" aria-label="Total halaman">0</span>
+        <button type="submit" class="go" id="pl-jump-go">Buka</button>
+      </form>
+      <button type="button" class="pl-rb" id="pl-r-next" aria-label="Halaman berikutnya"><span class="lbl">Next</span>▶</button>
+    </div>
+  </div>
 
   <!-- @@JS ============ LOGIKA HALAMAN ============ -->
   <script>
@@ -2057,13 +2566,14 @@ body { padding-bottom: 6rem; }
   /* ================================================================
      8. NAVIGASI ANTAR MENU (router sederhana berbasis #hash)
      ================================================================ */
-  var PETA = { 'beranda': 'beranda', 'program': 'beranda', 'keunggulan': 'beranda', 'profil': 'beranda', 'cari-jadwal': 'jadwal', 'pendaftaran': 'pendaftaran', 'jadwal': 'jadwal', 'plus-zone': 'pluszone', 'pluszone': 'pluszone', 'testimoni': 'testimoni', 'kirim-testimoni': 'testimoni' };
+  var PETA = { 'beranda': 'beranda', 'program': 'beranda', 'keunggulan': 'beranda', 'profil': 'beranda', 'cari-jadwal': 'jadwal', 'pendaftaran': 'pendaftaran', 'jadwal': 'jadwal', 'plus-zone': 'pluszone', 'pluszone': 'pluszone', 'plus-lab': 'pluszone', 'plus-library': 'pluszone', 'testimoni': 'testimoni', 'kirim-testimoni': 'testimoni' };
   function bukaHalaman() {
     var id = (window.location.hash || '#beranda').slice(1);
     var elemen = document.getElementById(id);
     if (!PETA[id] && elemen) { elemen.scrollIntoView(); return; }
     var halaman = PETA[id] || 'beranda';
     halamanAktif = halaman;
+    document.body.classList.toggle('pz-mode', halaman === 'pluszone');
     $$('.halaman').forEach(function (h) { h.classList.toggle('aktif', h.getAttribute('data-halaman') === halaman); });
     $$('[data-nav]').forEach(function (l) {
       var cocok = l.getAttribute('data-nav') === halaman;
@@ -2314,6 +2824,14 @@ body { padding-bottom: 6rem; }
     b.classList.remove('pz-pop'); void b.offsetWidth; b.classList.add('pz-pop');
   }
 
+  /* Dipakai PLUS LIBRARY agar Zed & Zoe ikut memandu */
+  window.PZ_SAY = function (teks, siapa) {
+    var who = siapa === 'zed' || siapa === 'zoe' ? siapa : (Math.random() < 0.5 ? 'zed' : 'zoe'), b = $('pz-bubble'); if (!b) { return; }
+    b.setAttribute('data-who', who); $('pz-who').textContent = who === 'zed' ? 'Zed' : 'Zoe'; $('pz-say').textContent = String(teks).slice(0, 200);
+    $('pz-av-zed').classList.toggle('pz-on', who === 'zed'); $('pz-av-zoe').classList.toggle('pz-on', who === 'zoe');
+    b.classList.remove('pz-pop'); void b.offsetWidth; b.classList.add('pz-pop');
+  };
+
   /* ---------- Generator 70 konsep desain kartu (14 palet x 10 pola, + border, sudut, watermark) ---------- */
   var PALET = [
     ['#e0f2fe', '#bae6fd', '#0c4a6e', '#0369a1'], ['#ffedd5', '#fed7aa', '#7c2d12', '#c2410c'], ['#dcfce7', '#bbf7d0', '#14532d', '#15803d'],
@@ -2355,10 +2873,13 @@ body { padding-bottom: 6rem; }
 
   /* ---------- Data ---------- */
   function bersih(j) {
-    if (!j || j.ok !== true || !Array.isArray(j.items)) { throw new Error('format'); }
+    var sumberLab = j && Array.isArray(j.plusLabItems) ? j.plusLabItems : (j && j.items);
+    if (!j || j.ok !== true || !Array.isArray(sumberLab)) { throw new Error('format'); }
     var out = [];
-    j.items.slice(0, 200).forEach(function (x) {
+    sumberLab.slice(0, 200).forEach(function (x) {
       if (!x || typeof x !== 'object') { return; }
+      var stx = String(x.status == null ? '' : x.status).toLowerCase();   /* isActive=false / status tersembunyi = tidak ditampilkan */
+      if ((x.isActive != null && !(x.isActive === true || /^(1|true|ya|aktif|yes)$/i.test(String(x.isActive)))) || /^(sembunyi|tersembunyi|draft|nonaktif|hidden)$/.test(stx)) { return; }
       var url = ''; try { var u = new URL(String(x.url || '').trim()); if (u.protocol === 'https:') { url = u.href; } } catch (e) { }
       var nama = String(x.nama || '').trim().slice(0, 80); if (!nama || !url) { return; }
       out.push({ id: String(x.id || nama), nama: nama, jenjang: JENJANG.indexOf(x.jenjang) >= 0 ? x.jenjang : 'Semua Jenjang', mapel: MAPEL.indexOf(x.mapel) >= 0 ? x.mapel : 'Umum', deskripsi: String(x.deskripsi || '').trim().slice(0, 160), url: url, desain: Math.min(DESAIN_MAX, Math.max(0, parseInt(x.desain, 10) || 0)) });
@@ -2370,7 +2891,7 @@ body { padding-bottom: 6rem; }
     var kontrol = new AbortController(), timer = setTimeout(function () { kontrol.abort(); }, 10000);
     return fetch(PZ_SUMBER[i] + '?aksi=pluszone&_=' + Date.now(), { method: 'GET', credentials: 'omit', redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer', signal: kontrol.signal })
       .then(function (r) { clearTimeout(timer); if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
-      .then(bersih)
+      .then(function (j) { try { window.dispatchEvent(new CustomEvent('pz:data', { detail: j })); } catch (e) { } return bersih(j); })
       .catch(function () { clearTimeout(timer); return ambil(i + 1); });
   }
   function jam() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + '.' + ('0' + d.getMinutes()).slice(-2); }
@@ -2451,6 +2972,954 @@ body { padding-bottom: 6rem; }
   setInterval(function () { if (!document.hidden && halamanAktif()) { muat(true); } }, PZ_JEDA);
 
   gambar(); status(); muat(false); cekHalaman();
+})();
+
+/* ============================================================================
+   @@PLUSLIBRARY – PLUS Zone: tab PLUS LAB | PLUS LIBRARY, rak buku, login, ruang baca flipbook PDF.js
+   Berdiri sendiri (prefix pl / PL), tidak mengubah fungsi lama. Bagian di dalam file ini:
+     1. Pengaturan & data awal   2. Sesi & akun   3. Tab & maskot   4. Unggulan, filter, rak
+     5. Modal login (QR / unggah QR / ID+password / admin)   6. Ruang baca flipbook (PDF.js bertahap)
+
+   KONTRAK DATA (publik, GET <API>?aksi=pluszone  atau  ?aksi=pluslibrary)
+     { ok:true, items:[...LAB lama...],                     // tetap dibaca untuk kompatibilitas
+       plusLabItems:[{id,nama,jenjang,mapel,deskripsi,url,desain,isActive}],
+       plusLibraryItems:[{ id, judul, subjudul, jenjang, mapel, deskripsi, warna(lav|peach|sage), coverUrl,
+                           totalHalaman, kunciMulai, kunciSelesai, isActive, status, unggulan, peringkat(1..3|0), urut,
+                           toc:[{grup,kode,judul,hal,latihan,kunci,isi}] }] }
+     Lokasi file PDF TIDAK dikirim ke publik. Setelah login, klien memanggil libBuka {token,id}:
+       -> { sumber:'link', url:'https://...pdf' }  atau  { sumber:'drive', base64:'...' }
+   LOGIN (POST JSON ke API, balasan { ok, data } atau { ok:false, error })
+     libLoginSiswa {id,password} | libLoginQr {kode} | login {password} (admin/pengajar, aksi lama)
+     -> { token, nama, id?, role? }   Token disimpan di sessionStorage saja. Password tidak pernah disimpan.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('pl-shelf') || !$('pz-tab-lib')) { return; }
+
+  /* ================= 1. PENGATURAN & DATA AWAL ================= */
+  var API = 'https://script.google.com/macros/s/AKfycbzQE-7Q2M3UpkorAGdk-HPuUEc_7sijdY-S1Fa2RAKjWOkYd104fO4dGd8-lxaOQ2Um6g/exec';
+  var PDFJS_VER = '3.11.174', PDFJS_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/';
+  var JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  var JENJANG = ['Pra-TK/TK', 'SD', 'SMP', 'SMA'];
+  var MAPEL = ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'Latihan & Simulasi'];
+  var WARNA = ['lav', 'peach', 'sage'];
+  var SESI_JAM = 6, JEDA = 120000;
+  var LOKAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var KURANG_GERAK = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------- Data awal (dipakai bila server belum terhubung). Nomor halaman mengikuti daftar isi buku asli. ----------
+     Format entri daftar isi: { grup, kode, judul, hal, latihan, kunci, isi }
+       hal     = halaman materi (tujuan lompatan)    latihan = halaman latihan (opsional)
+       kunci   = halaman kunci jawaban sub bab (hanya terlihat oleh Admin/Pengajar)
+     Halaman di dalam batas kunciMulai..kunciSelesai otomatis disembunyikan dari Mode Siswa. */
+  function T(grup, kode, judul, hal, latihan, kunci, isi) { return { grup: grup, kode: kode, judul: judul, hal: hal, latihan: latihan || 0, kunci: kunci || 0, isi: isi || '' }; }
+
+  var SEED = [
+    {
+      id: 'mtk-tka-sd-2027', judul: 'Matematika TKA SD 2027', subjudul: 'Materi dan Latihan Persiapan TKA SD',
+      jenjang: 'SD', mapel: 'Matematika', warna: 'lav',
+      deskripsi: 'Ringkasan materi, Trik PLUS, latihan soal, dan 2 paket simulasi TKA lengkap dengan kunci dan pembahasan. 17 sub bab dari bilangan sampai data.',
+      totalHalaman: 148, kunciMulai: 105, kunciSelesai: 148, isActive: true, unggulan: true, peringkat: 1, urut: 1, pdfDemo: 'pustaka/mtk-tka-sd-2027.pdf',
+      toc: [
+        T('Pembuka', '', 'Sampul', 1), T('Pembuka', '', 'Daftar Isi', 2), T('Pembuka', '', 'Mengenal TKA SD 2027 dan Cara Memakai Buku', 3, 0, 0, 'Format tes, kisi-kisi, rencana belajar'),
+        T('Bab A · Bilangan', 'A.1', 'Bilangan Cacah, Nilai Tempat, dan Pembulatan', 5, 8, 105, 'Nilai tempat, bilangan prima, bulat, pembulatan'),
+        T('Bab A · Bilangan', 'A.2', 'Operasi Hitung Bilangan dan Operasi Hitung Campuran', 10, 13, 107, 'Sifat operasi, KU-KA-BA-TAK, soal cerita'),
+        T('Bab A · Bilangan', 'A.3', 'Faktor, Kelipatan, KPK dan FPB', 15, 18, 109, 'Faktorisasi, KPK, FPB, soal cerita'),
+        T('Bab A · Bilangan', 'A.4', 'Pecahan', 20, 23, 111, 'Jenis, senilai, bandingkan, tambah kurang kali bagi, soal cerita'),
+        T('Bab A · Bilangan', 'A.5', 'Desimal dan Persen', 25, 28, 113, 'Konversi, operasi desimal, persen, diskon'),
+        T('Bab A · Bilangan', 'A.6', 'Perbandingan dan Skala', 30, 32, 115, 'Perbandingan, senilai, skala peta'),
+        T('Bab A · Bilangan', 'A.7', 'Pangkat, Akar, dan Pola Bilangan (Pengayaan)', 34, 36, 117, 'Kuadrat, akar, pola bilangan, kalimat matematika'),
+        T('Bab B · Geometri dan Pengukuran', 'B.1', 'Satuan Panjang dan Berat', 38, 40, 119, 'Konversi, penggaris, neraca, taksiran'),
+        T('Bab B · Geometri dan Pengukuran', 'B.2', 'Satuan Waktu dan Volume', 42, 44, 121, 'Satuan waktu, jam analog, lama waktu, volume'),
+        T('Bab B · Geometri dan Pengukuran', 'B.3', 'Kecepatan (Laju), Jarak, dan Waktu', 46, 48, 123, 'Rumus J-K-W, satuan, grafik, debit'),
+        T('Bab B · Geometri dan Pengukuran', 'B.4', 'Sudut, Garis, dan Penaksiran Ukuran', 50, 53, 125, 'Jenis sudut, busur, sudut jam, jumlah sudut'),
+        T('Bab B · Geometri dan Pengukuran', 'B.5', 'Bangun Datar: Sifat, Keliling, dan Luas', 55, 59, 127, 'Sifat bangun datar, keliling, luas, gabungan'),
+        T('Bab B · Geometri dan Pengukuran', 'B.6', 'Kubus dan Balok', 61, 64, 129, 'Unsur, volume, luas permukaan, jaring-jaring'),
+        T('Bab B · Geometri dan Pengukuran', 'B.7', 'Bangun Ruang Gabungan dan Tampak Depan, Atas, Samping', 66, 69, 131, 'Volume dan luas permukaan gabungan, kubus satuan, tampak'),
+        T('Bab B · Geometri dan Pengukuran', 'B.8', 'Pengayaan: Prisma, Tabung, Kerucut, dan Bola', 71, 74, 133, 'Volume dan luas permukaan prisma, tabung, kerucut, bola'),
+        T('Bab C · Data', 'C.1', 'Penyajian Data', 76, 79, 135, 'Turus, piktogram, diagram batang, garis, lingkaran'),
+        T('Bab C · Data', 'C.2', 'Rata-rata, Median, dan Modus (Pengayaan)', 82, 84, 137, 'Mean, median, modus, jangkauan, tabel frekuensi'),
+        T('Bab D · Strategi dan Simulasi', 'D', 'Tipe Soal dan Strategi TKA', 86, 89, 139, 'Bentuk soal, manajemen waktu, strategi, latihan campuran'),
+        T('Bab D · Strategi dan Simulasi', 'R', 'Lembar Rumus Cepat', 91, 0, 0, 'Ringkasan rumus untuk dibaca sebelum ujian'),
+        T('Bab D · Strategi dan Simulasi', 'P1', 'Paket Simulasi 1', 94, 0, 141, 'Prediksi soal TKA SD 2027, 30 soal dalam 75 menit'),
+        T('Bab D · Strategi dan Simulasi', 'P2', 'Paket Simulasi 2', 99, 0, 145, 'Prediksi soal TKA SD 2027, 30 soal dalam 75 menit'),
+        T('Khusus Pengajar', 'KJ', 'Kunci Jawaban dan Pembahasan', 105, 0, 0, 'Jawaban, langkah, dan penjelasan seluruh latihan dan simulasi')
+      ]
+    },
+    {
+      id: 'bindo-tka-sd-2027', judul: 'Bahasa Indonesia TKA SD 2027', subjudul: 'Materi dan Latihan Persiapan TKA SD',
+      jenjang: 'SD', mapel: 'Bahasa Indonesia', warna: 'peach',
+      deskripsi: 'Teks informasi, cerita fiksi, puisi, kohesi, kosakata, dan kebahasaan. 13 sub bab plus Simulasi TKA dengan kunci dan pembahasan.',
+      totalHalaman: 88, kunciMulai: 71, kunciSelesai: 88, isActive: true, unggulan: false, peringkat: 2, urut: 2, pdfDemo: 'pustaka/bindo-tka-sd-2027.pdf',
+      toc: [
+        T('Pembuka', '', 'Sampul', 1), T('Pembuka', '', 'Daftar Isi', 2),
+        T('Bab A · Teks Informasi', 'A.1', 'Ide Pokok dan Struktur Paragraf', 3, 5, 72, 'Ide pokok, kalimat utama dan penjelas, pola paragraf, judul'),
+        T('Bab A · Teks Informasi', 'A.2', 'Teks Informasi: Jenis, Struktur, dan Informasi Tersurat', 7, 9, 73, 'Jenis teks informasi, 5W+1H, menemukan informasi tersurat'),
+        T('Bab A · Teks Informasi', 'A.3', 'Informasi Tersirat, Simpulan, Fakta dan Opini', 11, 13, 74, 'Menyimpulkan, tujuan penulis, fakta-opini, makna kata konteks'),
+        T('Bab A · Teks Informasi', 'A.4', 'Teks Visual: Tabel, Diagram, dan Bagan', 15, 17, 75, 'Tabel, diagram batang, bagan alir, pengumuman, label kemasan'),
+        T('Bab A · Teks Informasi', 'A.5', 'Merangkum dan Menyimpulkan Bacaan', 20, 22, 76, 'Langkah merangkum, ciri rangkuman, simpulan, judul'),
+        T('Bab B · Cerita Fiksi dan Puisi', 'B.1', 'Unsur Intrinsik Cerita Fiksi', 24, 26, 77, 'Tema, tokoh, watak, latar, alur, sudut pandang, amanat'),
+        T('Bab B · Cerita Fiksi dan Puisi', 'B.2', 'Jenis Fiksi, Nilai Karakter, dan Apresiasi', 28, 30, 78, 'Fabel, legenda, dongeng, nilai moral, evaluasi, apresiasi'),
+        T('Bab B · Cerita Fiksi dan Puisi', 'B.3', 'Puisi dan Pantun', 32, 34, 79, 'Unsur puisi, majas, pantun, syair, gurindam'),
+        T('Bab C · Kebahasaan', 'C.1', 'Kohesi: Pengacuan dan Konjungsi', 36, 38, 80, 'Kata acuan, konjungsi antarkalimat dan antarparagraf'),
+        T('Bab C · Kebahasaan', 'C.2', 'Kosakata: Makna Kata, Peribahasa, dan Ungkapan', 40, 42, 81, 'Sinonim, antonim, homonim, peribahasa, ungkapan, majas'),
+        T('Bab C · Kebahasaan', 'C.3', 'Kata, Imbuhan, Kata Baku, dan Ejaan', 44, 47, 82, 'Jenis kata, imbuhan, kata baku, huruf kapital, tanda baca'),
+        T('Bab C · Kebahasaan', 'C.4', 'Kalimat, Paragraf Acak, dan Teks Fungsional', 49, 51, 83, 'Unsur kalimat, kalimat efektif, kalimat acak, undangan, surat'),
+        T('Bab C · Kebahasaan', 'C.5', 'Materi Tambahan: Kata Ulang, Majemuk, Serapan, dan Singkatan', 53, 55, 84, 'Kata ulang, kata majemuk, kata serapan, singkatan, akronim, kalimat langsung'),
+        T('Bab D · Strategi dan Simulasi', 'D', 'Tipe Soal dan Strategi TKA (Simulasi TKA 1)', 57, 60, 85, 'Bentuk soal, kompetensi, strategi P-L-U-S, Simulasi TKA 1'),
+        T('Bab D · Strategi dan Simulasi', 'E', 'Simulasi TKA Bahasa Indonesia 2', 65, 65, 87, 'Latihan tambahan: perkiraan soal TKA teks informasi, fiksi, puisi, pengumuman'),
+        T('Bab D · Strategi dan Simulasi', 'Σ', 'Lembar Ringkasan Cepat', 70, 0, 0, 'Rangkuman konsep dan trik semua sub bab'),
+        T('Khusus Pengajar', 'KJ', 'Kunci Jawaban dan Pembahasan', 71, 0, 0, 'Jawaban, langkah, dan penjelasan')
+      ]
+    },
+    {
+      id: 'mtk-kelas5-smt1-contoh', judul: 'Matematika Kelas 5 Semester 1', subjudul: 'Contoh struktur buku semester',
+      jenjang: 'SD', mapel: 'Matematika', warna: 'sage',
+      deskripsi: 'Contoh struktur buku semester: peta materi, sub bab A.1 sampai E.2, strategi, simulasi, ringkasan, dan kunci jawaban. Data contoh, sesuaikan dari Web Admin.',
+      totalHalaman: 89, kunciMulai: 72, kunciSelesai: 89, isActive: true, unggulan: false, peringkat: 3, urut: 3, pdfDemo: 'pustaka/mtk-kelas5-smt1.pdf',
+      toc: [
+        T('Pembuka', '', 'Sampul', 1), T('Pembuka', '', 'Daftar Isi', 2), T('Pembuka', '', 'Peta Materi', 3),
+        T('Bab A', 'A.1', 'Bilangan Cacah dan Nilai Tempat', 4), T('Bab A', 'A.2', 'Operasi Hitung Campuran', 9), T('Bab A', 'A.3', 'Faktor dan Kelipatan', 14),
+        T('Bab B', 'B.1', 'Pecahan Senilai dan Perbandingan', 19), T('Bab B', 'B.2', 'Penjumlahan dan Pengurangan Pecahan', 24),
+        T('Bab C', 'C.1', 'Desimal dan Persen', 29), T('Bab C', 'C.2', 'Perbandingan dan Skala', 34),
+        T('Bab D', 'D.1', 'Satuan Panjang, Berat, dan Waktu', 39), T('Bab D', 'D.2', 'Kecepatan, Jarak, dan Waktu', 44),
+        T('Bab E', 'E.1', 'Bangun Datar: Keliling dan Luas', 49), T('Bab E', 'E.2', 'Kubus dan Balok', 54),
+        T('Penutup', 'F', 'Strategi', 65), T('Penutup', 'G', 'Simulasi', 67), T('Penutup', 'Σ', 'Ringkasan', 70),
+        T('Khusus Pengajar', 'KJ', 'Kunci Jawaban', 72)
+      ]
+    }
+  ];
+
+  var S = { items: [], sumber: 'bawaan', q: '', jen: 'Semua', map: 'Semua', fitur: 'utama', terakhir: 0, muat: false, tab: 'lab', adaServer: false };
+
+  /* ---------- utilitas ---------- */
+  function el(tag, cls, teks) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (teks != null) { e.textContent = teks; } return e; }
+  function int(v, d) { var n = parseInt(v, 10); return isFinite(n) ? n : (d || 0); }
+  function ya(v) { return v === true || v === 1 || /^(1|true|ya|y|aktif|yes)$/i.test(String(v == null ? '' : v).trim()); }
+  function pangkas(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n); }
+  function sampulAman(u) { u = String(u || '').trim(); return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]{20,60000}$/.test(u) ? u : httpsAman(u); }
+  function httpsAman(u) { try { var x = new URL(String(u || '').trim()); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } }
+  function galat(pesan, kode) { var e = new Error(pesan); e.kode = kode || 'x'; return e; }
+  function lokalSimpan(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  function lokalBaca(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  /* ---------- normalisasi data dari server (semua dibersihkan) ---------- */
+  function bersihToc(arr) {
+    if (typeof arr === 'string') { try { arr = JSON.parse(arr); } catch (e) { arr = []; } }
+    if (!Array.isArray(arr)) { return []; }
+    var out = [];
+    arr.slice(0, 400).forEach(function (t) {
+      if (!t || typeof t !== 'object') { return; }
+      var hal = int(t.hal, 0), judul = pangkas(t.judul, 140); if (hal < 1 || !judul) { return; }
+      out.push({ grup: pangkas(t.grup, 80), kode: pangkas(t.kode, 10), judul: judul, isi: pangkas(t.isi, 200), hal: hal, latihan: Math.max(0, int(t.latihan, 0)), kunci: Math.max(0, int(t.kunci, 0)) });
+    });
+    return out;
+  }
+  function bersihBuku(x) {
+    if (!x || typeof x !== 'object') { return null; }
+    var judul = pangkas(x.judul, 90); if (!judul) { return null; }
+    var st = String(x.status == null ? '' : x.status).toLowerCase();
+    var aktif = x.isActive != null ? ya(x.isActive) : (x.aktif != null ? ya(x.aktif) : (st ? (st === 'aktif' || st === 'active') : true));
+    var pr = int(x.peringkat, 0);
+    return {
+      id: pangkas(x.id || judul, 60), judul: judul, subjudul: pangkas(x.subjudul, 100), deskripsi: pangkas(x.deskripsi, 220),
+      jenjang: JENJANG.indexOf(x.jenjang) >= 0 ? x.jenjang : 'SD', mapel: MAPEL.indexOf(x.mapel) >= 0 ? x.mapel : 'Latihan & Simulasi',
+      warna: WARNA.indexOf(x.warna) >= 0 ? x.warna : 'lav', coverUrl: sampulAman(x.coverUrl || x.cover_url),
+      totalHalaman: Math.max(0, int(x.totalHalaman != null ? x.totalHalaman : x.total_hal, 0)),
+      kunciMulai: Math.max(0, int(x.kunciMulai != null ? x.kunciMulai : x.kunci_mulai, 0)), kunciSelesai: Math.max(0, int(x.kunciSelesai != null ? x.kunciSelesai : x.kunci_selesai, 0)),
+      isActive: aktif, unggulan: ya(x.unggulan), peringkat: pr >= 1 && pr <= 3 ? pr : 0, urut: int(x.urut, 999),
+      toc: bersihToc(x.toc != null ? x.toc : x.toc_json), pdfDemo: LOKAL ? pangkas(x.pdfDemo, 200) : ''
+    };
+  }
+  function bersihPustaka(arr) {
+    var out = []; (Array.isArray(arr) ? arr : []).slice(0, 200).forEach(function (x) { var b = bersihBuku(x); if (b && b.isActive) { out.push(b); } });
+    out.sort(function (a, b) { return a.urut - b.urut; });
+    return out;
+  }
+  S.items = bersihPustaka(SEED);
+
+  /* ================= 2. SESI & AKUN ================= */
+  var KUNCI_SESI = 'bp_pl_sesi', SES = null;
+  function bacaSesi() {
+    try { var j = JSON.parse(sessionStorage.getItem(KUNCI_SESI) || 'null'); if (j && j.token && j.exp > Date.now()) { return j; } } catch (e) { }
+    return null;
+  }
+  function tulisSesi() { try { if (SES) { sessionStorage.setItem(KUNCI_SESI, JSON.stringify(SES)); } else { sessionStorage.removeItem(KUNCI_SESI); } } catch (e) { } }
+  function adaSesi() { if (SES && SES.exp <= Date.now()) { SES = null; tulisSesi(); } return !!SES; }
+  function admin() { return !!(SES && SES.role === 'admin'); }
+  function setSesi(d, role, dev) {
+    SES = { token: String(d.token || ''), role: role, nama: pangkas(d.nama || (role === 'admin' ? 'Pengajar' : 'Murid'), 40), id: pangkas(d.id || '', 24), exp: Date.now() + SESI_JAM * 3600000, dev: !!dev };
+    tulisSesi(); gambarAkun(); gambarRak(); gambarFitur();
+  }
+  function keluar(diam) {
+    SES = null; tulisSesi();
+    if (R) { tutupReader(true); }
+    gambarAkun(); gambarRak(); gambarFitur();
+    if (!diam) { bicara('Sampai jumpa! Kamu sudah keluar. Kembali lagi untuk membaca ya.'); }
+  }
+  SES = bacaSesi();
+
+  function gambarAkun() {
+    var hw = $('pl-howto'); if (hw) { hw.hidden = adaSesi(); }
+    var w = $('pz-acc'); if (!w) { return; } w.textContent = '';
+    if (!adaSesi()) {
+      var b = el('button', 'pz-login'); b.appendChild(el('span', null, '🔑')); b.appendChild(el('span', 'lbl', 'Masuk')); b.type = 'button'; b.setAttribute('aria-label', 'Masuk ke akun PLUS Library');
+      b.addEventListener('click', function () { bukaLogin(null); }); w.appendChild(b); return;
+    }
+    var c = el('span', 'pz-who' + (admin() ? ' admin' : '')); c.title = SES.nama;
+    var i = el('i', null, admin() ? '🧑‍🏫' : '🧒'); i.setAttribute('aria-hidden', 'true'); c.appendChild(i);
+    c.appendChild(el('b', null, SES.nama)); c.appendChild(el('em', null, admin() ? 'Pengajar' : 'Murid'));
+    var k = el('button', 'pz-out'); k.appendChild(el('span', 'lbl', 'Keluar')); var ik = el('span', 'ic', '🚪'); ik.setAttribute('aria-hidden', 'true'); k.appendChild(ik); k.setAttribute('aria-label', 'Keluar dari akun'); k.type = 'button'; k.addEventListener('click', function () { keluar(false); });
+    w.appendChild(c); w.appendChild(k);
+  }
+
+  /* ---------- pemanggilan server ---------- */
+  function panggil(aksi, data, ms) {
+    var kontrol = new AbortController(), timer = setTimeout(function () { kontrol.abort(); }, ms || 25000);
+    var badan = JSON.stringify(Object.assign({ action: aksi }, data || {}));
+    return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', referrerPolicy: 'no-referrer', body: badan, signal: kontrol.signal })
+      .then(function (r) { return r.text(); })
+      .then(function (tx) {
+        clearTimeout(timer); var j;
+        try { j = JSON.parse(tx); } catch (e) { throw galat('Server belum memberi jawaban yang benar. Coba lagi sebentar.', 'format'); }
+        if (!j || j.ok !== true) { var m = String((j && j.error) || 'Terjadi kesalahan di server.'); throw galat(/tidak dikenal|unknown|belum didukung/i.test(m) ? 'Layanan PLUS Library belum aktif di server. Hubungi admin (pasang Code.gs versi terbaru).' : m, 'server'); }
+        return j.data;
+      })
+      .catch(function (e) {
+        clearTimeout(timer); if (e && e.kode) { throw e; }
+        throw galat(e && e.name === 'AbortError' ? 'Server terlalu lama menjawab. Periksa sinyal internet lalu coba lagi.' : 'Tidak bisa terhubung ke server. Periksa koneksi internet lalu coba lagi.', 'jaringan');
+      });
+  }
+
+  /* ================= 3. TAB & MASKOT ================= */
+  var ZED_L = ['Rak buku siap! Cari {k}, lalu mulai membaca.', 'Pilih bukunya, masuk, lalu baca bab demi bab. Strategi paling ampuh!', 'Daftar isi bisa dipakai untuk lompat ke sub bab yang kamu butuhkan.', 'Mencari {k}? Ketik kode sub bab seperti A.3 juga bisa!'];
+  var ZOE_L = ['Halo, sayang! Pilih buku yang kamu suka, baca pelan-pelan ya.', 'Buku ini ditulis supaya kamu paham, bukan cuma hafal. Semangat!', 'Kalau lelah, istirahat sebentar. Halaman terakhirmu otomatis tersimpan kok.', 'Belum ketemu {k}? Tidak apa-apa, coba kata kunci lain ya.'];
+  function acak(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function bicara(teks, siapa) {
+    if (typeof window.PZ_SAY === 'function') { window.PZ_SAY(teks, siapa); }
+  }
+  function kataKunciLib() {
+    var q = S.q.trim(); if (q) { return '“' + q.slice(0, 30) + '”'; }
+    var f = []; if (S.jen !== 'Semua') { f.push(S.jen); } if (S.map !== 'Semua') { f.push(S.map); }
+    return f.length ? 'buku ' + f.join(' · ') : 'semua buku';
+  }
+  function sapaLib(kosong) {
+    var zed = Math.random() < .5, daftar = zed ? ZED_L : ZOE_L;
+    bicara(kosong ? (zed ? 'Belum ada hasil untuk ' + kataKunciLib() + '. Ganti kata kuncinya, kita coba lagi!' : 'Hmm, ' + kataKunciLib() + ' belum ada. Coba kata lain atau pilih Semua, ya.') : acak(daftar).replace('{k}', kataKunciLib()), zed ? 'zed' : 'zoe');
+  }
+
+  var tabBtn = { lab: $('pz-tab-lab'), lib: $('pz-tab-lib') }, tabPnl = { lab: $('pz-panel-lab'), lib: $('pz-panel-lib') };
+  /* Teks hero sisi kiri menyesuaikan tab yang terbuka */
+  var HERO = {
+    lab: { eb: '⚡ PLUS Zone · PLUS LAB', h: 'Aplikasi belajar interaktif, ', m: 'langsung dari rumah', p: 'PLUS LAB berisi aplikasi latihan soal mandiri dan simulasi dari Bimbel PLUS. Pilih aplikasinya, klik Buka, lalu mulai berlatih.', tg: ['📝 Soal mandiri', '🧪 Simulasi', '🏆 Latihan bertahap'] },
+    lib: { eb: '⚡ PLUS Zone · PLUS LIBRARY', h: 'Perpustakaan digital Bimbel PLUS, ', m: 'baca seperti buku sungguhan', p: 'Buku materi dan latihan lengkap dengan daftar isi untuk lompat ke bab. Masuk dengan kartu ID atau password, lalu baca dari HP, tablet, atau laptop.', tg: ['📖 Flipbook 3D', '🔐 Masuk dengan kartu ID', '🧭 Daftar isi cepat'] }
+  };
+  function teksHero(t) {
+    var d = HERO[t], eb = $('pz-h-eb'), h = $('pz-judul'), p = $('pz-h-p'), tg = $('pz-h-tags'); if (!d || !eb || !h || !p || !tg) { return; }
+    eb.textContent = d.eb; p.textContent = d.p;
+    h.textContent = d.h; var m = document.createElement('span'); m.className = 'hero-mark'; m.textContent = d.m; h.appendChild(m);
+    while (tg.firstChild) { tg.removeChild(tg.firstChild); }
+    d.tg.forEach(function (x) { var s = document.createElement('span'); s.textContent = x; tg.appendChild(s); });
+  }
+  function pilihTab(t, opsi) {
+    opsi = opsi || {}; if (t !== 'lab' && t !== 'lib') { t = 'lab'; }
+    S.tab = t; teksHero(t);
+    ['lab', 'lib'].forEach(function (k) {
+      var on = k === t; tabBtn[k].setAttribute('aria-selected', on ? 'true' : 'false'); tabBtn[k].tabIndex = on ? 0 : -1; tabPnl[k].hidden = !on;
+    });
+    if (opsi.fokus) { tabBtn[t].focus(); }
+    if (!opsi.tanpaHash) { try { history.replaceState(null, '', t === 'lib' ? '#plus-library' : '#plus-zone'); } catch (e) { } }
+    if (t === 'lib') { gambarFitur(); gambarRak(); if (Date.now() - S.terakhir > 15000) { ambilPustaka(true); } if (opsi.sapa !== false) { sapaLib(false); } }
+  }
+  Object.keys(tabBtn).forEach(function (k) {
+    tabBtn[k].addEventListener('click', function () { pilihTab(k, { sapa: true }); });
+    tabBtn[k].addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); pilihTab(e.key === 'ArrowLeft' || e.key === 'Home' ? 'lab' : 'lib', { fokus: true }); }
+    });
+  });
+  function tabDariHash() { var h = location.hash; if (h === '#plus-library') { pilihTab('lib', { tanpaHash: true }); } else if (h === '#plus-zone' || h === '#plus-lab' || h === '#pluszone') { pilihTab('lab', { tanpaHash: true, sapa: false }); } }
+  window.addEventListener('hashchange', tabDariHash);
+
+  /* ================= 4. UNGGULAN, FILTER, RAK ================= */
+  function bukuAktif() { return S.items.filter(function (b) { return b.isActive; }); }
+  function bisaKunci(b) { return b.kunciMulai > 0; }
+  function entriTampil(b) {   // entri daftar isi yang boleh dilihat peran saat ini
+    return b.toc.filter(function (t) { return admin() || !bisaKunci(b) || t.hal < b.kunciMulai; });
+  }
+
+  function sampul(b, kelasTambahan) {
+    var k = el('button', 'pl-cover pl-c-' + b.warna + (adaSesi() ? ' terbuka' : '') + (b.coverUrl ? ' ada-gambar' : '') + (kelasTambahan ? ' ' + kelasTambahan : '')); k.type = 'button';
+    k.setAttribute('aria-label', 'Baca buku ' + b.judul + (adaSesi() ? '' : ', perlu masuk terlebih dahulu'));
+    if (b.coverUrl) { var im = el('img', 'pl-cv-img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = b.coverUrl; k.appendChild(im); }
+    k.appendChild(el('span', 'pl-cv-top', b.jenjang + ' · ' + b.mapel));
+    var mid = el('span', 'pl-cv-mid'); mid.appendChild(el('span', 'pl-cv-title', b.judul)); if (b.subjudul) { mid.appendChild(el('span', 'pl-cv-sub', b.subjudul)); } k.appendChild(mid);
+    var ft = el('span', 'pl-cv-foot'); ft.appendChild(el('span', null, 'Bimbel PLUS')); ft.appendChild(el('span', null, '⚡ Zone')); k.appendChild(ft);
+    var l = el('span', 'pl-lock', adaSesi() ? '📖' : '🔒'); l.setAttribute('aria-hidden', 'true'); k.appendChild(l);
+    k.addEventListener('click', function () { bukaBuku(b.id); });
+    return k;
+  }
+  function fakta(teks, kls) { return el('span', 'pl-fact ' + (kls || ''), teks); }
+
+  function pilihUtama() {
+    var a = bukuAktif(); if (!a.length) { return null; }
+    return a.filter(function (b) { return b.unggulan; })[0] || a.filter(function (b) { return b.peringkat === 1; })[0] || a[0];
+  }
+  function pilihTop3() {
+    var a = bukuAktif(), r = a.filter(function (b) { return b.peringkat > 0; }).sort(function (x, y) { return x.peringkat - y.peringkat; });
+    var i = 0; while (r.length < 3 && i < a.length) { if (r.indexOf(a[i]) < 0) { r.push(a[i]); } i++; }
+    return r.slice(0, 3);
+  }
+  /* "Yang akan kamu pelajari": ringkasan bab dari daftar isi (klik = buka bab setelah login) */
+  function kartuBelajar(b) {
+    var bab = b.toc.filter(function (x) { return x.kode && /^[A-Z]\.\d/.test(x.kode) && !(b.kunciMulai && x.hal >= b.kunciMulai); });
+    if (!bab.length) { return null; }
+    var grup = [], peta = {};
+    bab.forEach(function (x) { var g = x.grup || 'Materi'; if (!peta[g]) { peta[g] = { nama: g, hal: x.hal, n: 0 }; grup.push(peta[g]); } peta[g].n++; });
+    var w = el('div', 'pl-learn'); w.appendChild(el('h5', null, '📌 Yang akan kamu pelajari'));
+    var ul = el('ul'), maks = 6;
+    grup.slice(0, maks).forEach(function (g) {
+      var li = el('li'), bt = el('button'); bt.type = 'button'; bt.title = 'Buka di halaman ' + g.hal;
+      var m = /^(Bab\s+)?([A-Z])\b/.exec(g.nama); bt.appendChild(el('b', null, m ? m[2] : '•'));
+      bt.appendChild(el('span', null, g.nama.replace(/^(Bab\s+)?[A-Z]\s*[·.:\-–]\s*/, '')));
+      bt.appendChild(el('i', null, g.n + ' sub bab'));
+      bt.addEventListener('click', function () { bukaBuku(b.id, g.hal); }); li.appendChild(bt); ul.appendChild(li);
+    });
+    w.appendChild(ul);
+    if (grup.length > maks) { w.appendChild(el('p', null, '+ ' + (grup.length - maks) + ' bab lainnya di Daftar Isi buku')); }
+    return w;
+  }
+  function gambarFitur() {
+    var u = $('pl-feat-utama'), t = $('pl-feat-top3'); if (!u || !t) { return; }
+    $('pl-v-utama').setAttribute('aria-pressed', S.fitur === 'utama' ? 'true' : 'false'); $('pl-v-top3').setAttribute('aria-pressed', S.fitur === 'top3' ? 'true' : 'false');
+    u.hidden = S.fitur !== 'utama'; t.hidden = S.fitur !== 'top3';
+    u.textContent = ''; t.textContent = '';
+    var b = pilihUtama();
+    if (!b) { u.appendChild(el('div', 'pl-empty', 'Belum ada buku unggulan. Nantikan segera ya!')); return; }
+    if (S.fitur === 'utama') {
+      var h = el('div', 'pl-hero pl-c-' + b.warna), cw = el('div', 'pl-hero-cover'); cw.appendChild(sampul(b)); h.appendChild(cw);
+      var info = el('div', 'pl-hero-info'); info.appendChild(el('span', 'pl-eyebrow', '📖 Buku Utama'));
+      info.appendChild(el('h4', null, b.judul)); if (b.subjudul) { info.appendChild(el('p', 'pl-sub', b.subjudul)); }
+      info.appendChild(el('p', 'pl-desc', b.deskripsi));
+      var f = el('div', 'pl-facts'); f.appendChild(fakta(b.jenjang, 'lav')); f.appendChild(fakta(b.mapel, 'peach'));
+      if (b.totalHalaman) { f.appendChild(fakta(b.totalHalaman + ' halaman', 'sage')); }
+      var n = b.toc.filter(function (x) { return x.kode && /^[A-Z]\.\d/.test(x.kode); }).length; if (n) { f.appendChild(fakta(n + ' sub bab', '')); }
+      info.appendChild(f);
+      var c = el('button', 'pl-cta', adaSesi() ? '📖 Baca Sekarang' : '🔐 Masuk untuk Membaca'); c.type = 'button'; c.addEventListener('click', function () { bukaBuku(b.id); }); info.appendChild(c);
+      h.appendChild(info);
+      var bl = kartuBelajar(b); if (bl) { h.appendChild(bl); h.className += ' ada-belajar'; }
+      u.appendChild(h);
+    } else {
+      var top = pilihTop3(), urutan = [top[1], top[0], top[2]];   // #2 kiri, #1 tengah, #3 kanan
+      urutan.forEach(function (x, idx) {
+        if (!x) { return; }
+        var rank = [2, 1, 3][idx], p = el('div', 'pl-pod pl-c-' + x.warna); p.setAttribute('data-rank', String(rank));
+        if (rank === 1) { var cr = el('div', 'pl-pod-crown', '👑'); cr.setAttribute('aria-hidden', 'true'); p.appendChild(cr); }
+        var cv = el('div', 'pl-pod-cover'); cv.appendChild(sampul(x)); p.appendChild(cv);
+        p.appendChild(el('p', 'pl-pod-title', x.judul));
+        var mini = el('button', 'pl-mini', adaSesi() ? 'Baca' : '🔒 Baca'); mini.type = 'button'; mini.addEventListener('click', function () { bukaBuku(x.id); }); p.appendChild(mini);
+        var pd = el('div', 'pl-ped'); pd.setAttribute('aria-label', 'Peringkat ' + rank); var bb = el('div'); bb.appendChild(el('b', null, '#' + rank)); bb.appendChild(el('small', null, rank === 1 ? 'Terfavorit' : 'Peringkat')); pd.appendChild(bb); p.appendChild(pd);
+        t.appendChild(p);
+      });
+    }
+  }
+  $('pl-v-utama').addEventListener('click', function () { S.fitur = 'utama'; gambarFitur(); });
+  $('pl-v-top3').addEventListener('click', function () { S.fitur = 'top3'; gambarFitur(); });
+
+  /* ---------- pencarian & filter ---------- */
+  function tokens() { return S.q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6); }
+  function semua(teks, tk) { var t = teks.toLowerCase(); return tk.every(function (k) { return t.indexOf(k) >= 0; }); }
+  function jerami(b) { return [b.judul, b.subjudul, b.deskripsi, b.mapel, b.jenjang].join(' '); }
+  function hitSubBab(b, tk) {
+    if (!tk.length) { return []; }
+    return entriTampil(b).filter(function (t) { return semua([t.kode, t.judul, t.isi].join(' '), tk); }).slice(0, 3);
+  }
+  function cocokBuku(b) {
+    if (S.jen !== 'Semua' && b.jenjang !== S.jen) { return false; }
+    if (S.map !== 'Semua' && b.mapel !== S.map) { return false; }
+    var tk = tokens(); if (!tk.length) { return true; }
+    var gudang = jerami(b) + ' ' + entriTampil(b).map(function (t) { return t.kode + ' ' + t.judul + ' ' + t.isi; }).join(' ');
+    return semua(gudang, tk);
+  }
+  function sorot(teks, tk) {
+    var f = document.createDocumentFragment(), low = teks.toLowerCase(), i = 0;
+    while (i < teks.length) {
+      var best = -1, bl = 0;
+      tk.forEach(function (k) { var p = low.indexOf(k, i); if (p >= 0 && (best < 0 || p < best || (p === best && k.length > bl))) { best = p; bl = k.length; } });
+      if (best < 0) { f.appendChild(document.createTextNode(teks.slice(i))); break; }
+      if (best > i) { f.appendChild(document.createTextNode(teks.slice(i, best))); }
+      f.appendChild(el('mark', null, teks.slice(best, best + bl))); i = best + bl;
+    }
+    return f;
+  }
+  function gambarRak() {
+    var rak = $('pl-shelf'); if (!rak) { return; } rak.textContent = '';
+    var tk = tokens(), a = bukuAktif(), tampil = a.filter(cocokBuku);
+    var ket = $('pl-count'); ket.textContent = '';
+    var aktifFilter = S.q.trim() || S.jen !== 'Semua' || S.map !== 'Semua';
+    ket.appendChild(el('span', null, aktifFilter ? tampil.length + ' buku ditemukan dari ' + a.length : a.length + ' buku tersedia'));
+    if (aktifFilter) { var rs = el('button', null, '↺ Reset'); rs.type = 'button'; rs.addEventListener('click', resetFilter); ket.appendChild(rs); }
+    if (!tampil.length) { var e = el('div', 'pl-empty'); e.appendChild(el('p', null, a.length ? 'Belum ada buku yang cocok. Coba kata kunci lain atau tekan Reset.' : 'Belum ada buku di PLUS LIBRARY. Nantikan segera ya!')); rak.appendChild(e); return; }
+    tampil.forEach(function (b) {
+      var k = el('article', 'pl-book pl-c-' + b.warna); k.appendChild(sampul(b));
+      var m = el('div', 'pl-meta'); m.appendChild(el('h4', null, b.judul)); m.appendChild(el('p', null, b.deskripsi));
+      var ch = el('div', 'pl-chips'); ch.appendChild(el('span', 'pl-chip', b.jenjang)); ch.appendChild(el('span', 'pl-chip', b.mapel)); if (b.totalHalaman) { ch.appendChild(el('span', 'pl-chip', b.totalHalaman + ' hal')); } m.appendChild(ch);
+      var hit = hitSubBab(b, tk);
+      if (hit.length) {
+        var ul = el('ul', 'pl-hits'); ul.setAttribute('aria-label', 'Sub bab yang cocok');
+        hit.forEach(function (t) {
+          var li = el('li'), bt = el('button'); bt.type = 'button'; bt.title = 'Buka di halaman ' + t.hal;
+          bt.appendChild(sorot((t.kode ? t.kode + ' · ' : '') + t.judul, tk)); bt.appendChild(document.createTextNode(' (hal. ' + t.hal + ')'));
+          bt.addEventListener('click', function () { bukaBuku(b.id, t.hal); }); li.appendChild(bt); ul.appendChild(li);
+        });
+        m.appendChild(ul);
+      }
+      var rd = el('button', 'pl-read', adaSesi() ? '📖 Baca Buku' : '🔒 Masuk & Baca'); rd.type = 'button'; rd.addEventListener('click', function () { bukaBuku(b.id); }); m.appendChild(rd);
+      k.appendChild(m); rak.appendChild(k);
+    });
+  }
+  function resetFilter() {
+    S.q = ''; S.jen = 'Semua'; S.map = 'Semua'; $('pl-q').value = '';
+    ['pl-f-jenjang', 'pl-f-mapel'].forEach(function (id) { Array.prototype.forEach.call($(id).children, function (c, i) { c.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); }); });
+    gambarRak(); sapaLib(false);
+  }
+  var tmKetik = null;
+  function ubahFilter() { gambarRak(); clearTimeout(tmKetik); tmKetik = setTimeout(function () { sapaLib(bukuAktif().filter(cocokBuku).length === 0); }, 400); }
+  function pasangPill(wadahId, kunci, daftar) {
+    var w = $(wadahId); ['Semua'].concat(daftar).forEach(function (v) {
+      var b = el('button', 'pz-pill', v); b.type = 'button'; b.setAttribute('aria-pressed', v === 'Semua' ? 'true' : 'false');
+      b.addEventListener('click', function () { S[kunci] = v; Array.prototype.forEach.call(w.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); ubahFilter(); });
+      w.appendChild(b);
+    });
+  }
+  pasangPill('pl-f-jenjang', 'jen', JENJANG); pasangPill('pl-f-mapel', 'map', MAPEL);
+  $('pl-q').addEventListener('input', function () { S.q = $('pl-q').value.slice(0, 60); ubahFilter(); });
+  $('pl-q-hapus').addEventListener('click', function () { $('pl-q').value = ''; S.q = ''; ubahFilter(); $('pl-q').focus(); });
+
+  /* ---------- sinkron data ---------- */
+  function pasangData(arr, dariServer) {
+    S.items = bersihPustaka(arr); S.terakhir = Date.now(); S.adaServer = dariServer; S.sumber = dariServer ? 'server' : 'bawaan';
+    var cat = $('pl-note'); if (cat) { cat.hidden = dariServer; if (!dariServer) { cat.textContent = 'Menampilkan koleksi contoh bawaan karena server belum terhubung. Setelah backend PLUS Library dipasang, buku dari Web Admin akan muncul di sini.'; } }
+    gambarFitur(); gambarRak();
+  }
+  function ambilPustaka(diam) {
+    if (S.muat) { return; } S.muat = true;
+    var kontrol = new AbortController(), timer = setTimeout(function () { kontrol.abort(); }, 10000);
+    fetch(API + '?aksi=pluslibrary&_=' + Date.now(), { method: 'GET', credentials: 'omit', redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer', signal: kontrol.signal })
+      .then(function (r) { clearTimeout(timer); if (!r.ok) { throw new Error('http'); } return r.json(); })
+      .then(function (j) { var arr = j && j.ok === true ? (j.plusLibraryItems || j.items) : null; if (!Array.isArray(arr)) { throw new Error('format'); } pasangData(arr, true); })
+      .catch(function () { clearTimeout(timer); if (!S.adaServer) { pasangData(SEED, false); } })
+      .then(function () { S.muat = false; });
+  }
+  window.addEventListener('pz:data', function (ev) {      // data gabungan dari pengambil PLUS LAB
+    var j = ev && ev.detail; if (j && Array.isArray(j.plusLibraryItems)) { pasangData(j.plusLibraryItems, true); }
+    else if (!S.adaServer && !S.muat && Date.now() - S.terakhir > 15000) { ambilPustaka(true); }
+  });
+  setInterval(function () { var h = $('hal-pluszone'); if (!document.hidden && S.tab === 'lib' && h && h.classList.contains('aktif') && !R) { ambilPustaka(true); } }, JEDA);
+
+  /* ================= 5. MODAL LOGIN ================= */
+  var L = { role: 'siswa', cara: 'scan', pending: null, gagal: 0, kunciSampai: 0, sibuk: false, opener: null, stream: null, timer: 0, detektor: null, jsqr: null, jsqrJanji: null };
+  var modal = $('pl-login'), errEl = $('pl-err');
+  function kunciGulir(on) { var n = (kunciGulir.n || 0) + (on ? 1 : -1); kunciGulir.n = Math.max(0, n); document.documentElement.style.overflow = kunciGulir.n ? 'hidden' : ''; }
+
+  function setPesan(teks, info) { errEl.textContent = teks || ''; errEl.style.color = info ? '#24482c' : ''; }
+  function bukaLogin(pending) {
+    L.pending = pending || null; L.opener = document.activeElement; L.gagal = L.gagal || 0;
+    $('pl-login-lead').textContent = pending ? 'Untuk membuka buku ini, silakan masuk dulu.' : 'Isi buku hanya bisa dibuka oleh murid atau orang tua terdaftar, dan pengajar.';
+    modal.hidden = false; kunciGulir(true); setPesan('');
+    $('pl-dev').hidden = !LOKAL;
+    pilihRole(L.role, true);
+    setTimeout(function () { var f = modal.querySelector('.pl-roles [aria-selected="true"]'); if (f) { f.focus(); } }, 30);
+  }
+  function tutupLogin() {
+    if (modal.hidden) { return; } matikanKamera(); modal.hidden = true; kunciGulir(false); L.pending = null;
+    if (L.opener && L.opener.focus) { try { L.opener.focus(); } catch (e) { } }
+  }
+  $('pl-login-x').addEventListener('click', tutupLogin);
+  modal.addEventListener('mousedown', function (e) { if (e.target === modal) { tutupLogin(); } });
+
+  function pilihRole(r, awal) {
+    L.role = r; setPesan('');
+    $('pl-r-siswa').setAttribute('aria-selected', r === 'siswa' ? 'true' : 'false'); $('pl-r-siswa').tabIndex = r === 'siswa' ? 0 : -1;
+    $('pl-r-admin').setAttribute('aria-selected', r === 'admin' ? 'true' : 'false'); $('pl-r-admin').tabIndex = r === 'admin' ? 0 : -1;
+    $('pl-p-siswa').hidden = r !== 'siswa'; $('pl-p-admin').hidden = r !== 'admin';
+    if (r === 'siswa') { pilihCara(awal && !adaKamera() ? 'pw' : L.cara); } else { matikanKamera(); setTimeout(function () { $('pl-pw-a').focus(); }, 30); }
+  }
+  $('pl-r-siswa').addEventListener('click', function () { pilihRole('siswa'); });
+  $('pl-r-admin').addEventListener('click', function () { pilihRole('admin'); });
+
+  function adaKamera() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext); }
+  function pilihCara(c) {
+    L.cara = c; setPesan(''); $('pl-w-pin').hidden = true; $('pl-pin').value = '';
+    Array.prototype.forEach.call(modal.querySelectorAll('.pl-ways button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-w') === c ? 'true' : 'false'); });
+    ['scan', 'unggah', 'pw'].forEach(function (k) { $('pl-w-' + k).hidden = k !== c; });
+    if (c === 'scan') { nyalakanKamera(); } else { matikanKamera(); if (c === 'pw') { setTimeout(function () { $('pl-id').focus(); }, 30); } }
+  }
+  Array.prototype.forEach.call(modal.querySelectorAll('.pl-ways button'), function (b) { b.addEventListener('click', function () { pilihCara(b.getAttribute('data-w')); }); });
+  Array.prototype.forEach.call(modal.querySelectorAll('[data-eye]'), function (b) { b.addEventListener('click', function () { var i = $(b.getAttribute('data-eye')); i.type = i.type === 'password' ? 'text' : 'password'; i.focus(); }); });
+
+  /* ---------- pembatas percobaan (di sisi tampilan; server juga harus membatasi) ---------- */
+  function tertahan() {
+    var s = Math.ceil((L.kunciSampai - Date.now()) / 1000);
+    if (s > 0) { setPesan('Terlalu banyak percobaan. Coba lagi dalam ' + s + ' detik.'); return true; } return false;
+  }
+  function catatGagal() { L.gagal++; if (L.gagal >= 5) { L.kunciSampai = Date.now() + Math.min(300, 15 * Math.pow(2, L.gagal - 5)) * 1000; } }
+
+  /* ---------- eksekusi login ---------- */
+  function sukses(d, role, ket) {
+    L.gagal = 0; matikanKamera();
+    var p = L.pending; setSesi(d, role, false);
+    modal.hidden = true; kunciGulir(false); $('pl-pw-s').value = ''; $('pl-pw-a').value = ''; $('pl-pin').value = '';
+    bicara('Selamat datang, ' + SES.nama + '! ' + (role === 'admin' ? 'Kunci Jawaban sudah terbuka untukmu.' : 'Pilih bukumu dan mulai membaca ya.'), 'zoe');
+    if (p) { bukaBuku(p.id, p.hal); } else if (L.opener && L.opener.focus) { try { L.opener.focus(); } catch (e) { } }
+  }
+  function kerjakan(janji, role, tombol) {
+    if (L.sibuk) { return; } if (tertahan()) { return; }
+    L.sibuk = true; setPesan('Memeriksa…', true); if (tombol) { tombol.disabled = true; }
+    janji().then(function (d) {
+      if (!d || !d.token) { throw galat('Jawaban server tidak lengkap.', 'format'); }
+      sukses(d, role);
+    }).catch(function (e) {
+      if (e.kode === 'server') { catatGagal(); } setPesan(e.message || 'Gagal masuk. Coba lagi.');
+      if (L.role === 'siswa' && L.cara === 'scan' && !modal.hidden && $('pl-w-pin').hidden) { setTimeout(mulaiPindai, 1500); }
+    }).then(function () { L.sibuk = false; if (tombol) { tombol.disabled = false; } });
+  }
+  var POLA_KODE = /^[A-Za-z0-9][A-Za-z0-9\-]{2,23}$/;
+  function masukQr(teks) {
+    var kode = pangkas(teks, 40).replace(/\s+/g, '').toUpperCase();
+    if (!POLA_KODE.test(kode)) { setPesan('QR ini bukan kartu ID Bimbel PLUS. Coba kartu yang benar.'); return false; }
+    if (L.sibuk) { return false; }
+    L.kode = kode; matikanKamera(); setPesan('');
+    ['scan', 'unggah', 'pw'].forEach(function (k) { $('pl-w-' + k).hidden = true; });
+    $('pl-w-pin').hidden = false; $('pl-pin').value = ''; $('pl-pin').focus(); return true;
+  }
+  $('pl-w-pin').addEventListener('submit', function (e) {
+    e.preventDefault(); var pw = $('pl-pin').value; if (!pw) { setPesan('PIN / password wajib diisi.'); return; }
+    kerjakan(function () { return panggil('libLoginQr', { kode: L.kode, password: pw }); }, 'siswa', e.target.querySelector('button[type=submit]'));
+  });
+  $('pl-w-pw').addEventListener('submit', function (e) {
+    e.preventDefault(); var id = pangkas($('pl-id').value, 24).toUpperCase(), pw = $('pl-pw-s').value;
+    if (!POLA_KODE.test(id)) { setPesan('ID siswa tidak valid. Tulis persis seperti di kartu ID, contoh PLUS001M.'); return; }
+    if (!pw || pw.length > 64) { setPesan('Password wajib diisi.'); return; }
+    kerjakan(function () { return panggil('libLoginSiswa', { id: id, password: pw }); }, 'siswa', e.target.querySelector('button[type=submit]'));
+  });
+  $('pl-p-admin').addEventListener('submit', function (e) {
+    e.preventDefault(); var pw = $('pl-pw-a').value; if (!pw || pw.length > 64) { setPesan('Password wajib diisi.'); return; }
+    kerjakan(function () { return panggil('login', { password: pw }); }, 'admin', e.target.querySelector('button[type=submit]'));
+  });
+  Array.prototype.forEach.call(modal.querySelectorAll('[data-dev]'), function (b) {
+    b.addEventListener('click', function () {
+      if (!LOKAL) { return; } var r = b.getAttribute('data-dev'), p = L.pending; L.gagal = 0; matikanKamera();
+      setSesi({ token: 'uji-lokal', nama: r === 'admin' ? 'Pengajar Uji' : 'Murid Uji', id: r === 'admin' ? '' : 'PLUS000U' }, r, true);
+      modal.hidden = true; kunciGulir(false); if (p) { bukaBuku(p.id, p.hal); }
+    });
+  });
+
+  /* ---------- pembaca QR: kamera & unggah ---------- */
+  function muatJsQR() {
+    if (window.jsQR) { return Promise.resolve(window.jsQR); }
+    if (L.jsqrJanji) { return L.jsqrJanji; }
+    L.jsqrJanji = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = JSQR_URL; s.async = true;
+      s.onload = function () { window.jsQR ? ok(window.jsQR) : no(new Error('x')); }; s.onerror = function () { L.jsqrJanji = null; no(new Error('Pemindai QR gagal dimuat. Periksa koneksi internet.')); };
+      document.head.appendChild(s);
+    });
+    return L.jsqrJanji;
+  }
+  function detektorBawaan() {
+    if (L.detektor === null) { try { L.detektor = window.BarcodeDetector ? new window.BarcodeDetector({ formats: ['qr_code'] }) : false; } catch (e) { L.detektor = false; } }
+    return L.detektor;
+  }
+  function bacaQrDari(sumber, lebar, tinggi) {   // sumber: video / canvas / ImageBitmap -> Promise<string|''>
+    var det = detektorBawaan(), cv = bacaQrDari.cv || (bacaQrDari.cv = document.createElement('canvas'));
+    var langkah = det ? det.detect(sumber).then(function (h) { return h && h[0] ? String(h[0].rawValue || '') : ''; }).catch(function () { return ''; }) : Promise.resolve('');
+    return langkah.then(function (hasil) {
+      if (hasil) { return hasil; }
+      var skala = Math.min(1, 640 / Math.max(lebar, tinggi)); cv.width = Math.max(1, Math.round(lebar * skala)); cv.height = Math.max(1, Math.round(tinggi * skala));
+      var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(sumber, 0, 0, cv.width, cv.height);
+      return muatJsQR().then(function (q) { var d = cx.getImageData(0, 0, cv.width, cv.height), r = q(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' }); return r ? String(r.data || '') : ''; });
+    });
+  }
+  function matikanKamera() {
+    clearTimeout(L.timer); L.timer = 0;
+    if (L.stream) { L.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { } }); L.stream = null; }
+    var v = $('pl-video'); if (v) { try { v.pause(); } catch (e) { } v.srcObject = null; }
+  }
+  function nyalakanKamera() {
+    matikanKamera(); var txt = $('pl-camtxt'), ulang = $('pl-cam-ulang'), v = $('pl-video'); ulang.hidden = true;
+    function gagal(pesan) { txt.textContent = pesan; ulang.hidden = false; setPesan('Kamera belum bisa dipakai. Pilih “Unggah QR Kartu ID” atau “ID + Password”.'); }
+    if (!adaKamera()) { txt.textContent = 'Kamera tidak tersedia di perangkat/peramban ini.'; setPesan('Kamera tidak tersedia. Pilih “Unggah QR Kartu ID” atau “ID + Password”.'); return; }
+    txt.textContent = 'Menyalakan kamera…';
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }).then(function (st) {
+      if (modal.hidden || L.cara !== 'scan' || L.role !== 'siswa') { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      L.stream = st; v.srcObject = st; return v.play().then(function () { txt.textContent = 'Arahkan QR pada kartu ID ke kamera'; setPesan(''); mulaiPindai(); });
+    }).catch(function (e) {
+      var n = e && e.name; gagal(n === 'NotAllowedError' || n === 'SecurityError' ? 'Izin kamera ditolak. Izinkan kamera di pengaturan peramban.' : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'Kamera tidak ditemukan di perangkat ini.' : 'Kamera gagal dinyalakan.');
+    });
+  }
+  $('pl-cam-ulang').addEventListener('click', nyalakanKamera);
+  function mulaiPindai() {
+    clearTimeout(L.timer); var v = $('pl-video'); if (!L.stream || modal.hidden || L.sibuk) { return; }
+    if (v.readyState < 2 || !v.videoWidth) { L.timer = setTimeout(mulaiPindai, 200); return; }
+    bacaQrDari(v, v.videoWidth, v.videoHeight).then(function (t) {
+      if (!L.stream) { return; }
+      if (t) { var ok = masukQr(t); if (ok) { return; } L.timer = setTimeout(mulaiPindai, 1400); return; }
+      L.timer = setTimeout(mulaiPindai, 180);
+    }).catch(function (e) { setPesan(e.message || 'Pemindai gagal.'); L.timer = setTimeout(mulaiPindai, 1500); });
+  }
+  $('pl-file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) { return; }
+    if (!/^image\//.test(f.type) || f.size > 12 * 1024 * 1024) { setPesan('Pilih file gambar (JPG/PNG), maksimal 12 MB.'); return; }
+    setPesan('Membaca QR…', true);
+    var buat = window.createImageBitmap ? createImageBitmap(f) : new Promise(function (ok, no) { var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { URL.revokeObjectURL(u); ok(im); }; im.onerror = function () { URL.revokeObjectURL(u); no(new Error('x')); }; im.src = u; });
+    buat.then(function (img) {
+      var w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
+      return bacaQrDari(img, w, h).then(function (t) { if (img.close) { img.close(); } return t; });
+    }).then(function (t) { if (!t) { setPesan('QR pada gambar tidak terbaca. Pastikan seluruh kartu terlihat jelas dan tidak buram, lalu coba lagi.'); return; } masukQr(t); })
+      .catch(function (er) { setPesan(er && er.message && er.message !== 'x' ? er.message : 'Gambar tidak bisa dibuka. Coba file lain.'); });
+  });
+
+  /* ---------- jebakan fokus & Escape ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden) { return; }
+    if (e.key === 'Escape') { e.preventDefault(); tutupLogin(); return; }
+    if (e.key === 'Tab') {
+      var f = Array.prototype.filter.call(modal.querySelectorAll('button, input, a[href], [tabindex]:not([tabindex="-1"])'), function (n) { return !n.disabled && n.offsetParent !== null; });
+      if (!f.length) { return; } var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+
+  /* ---------- gerbang buku ---------- */
+  function cariBuku(id) { for (var i = 0; i < S.items.length; i++) { if (S.items[i].id === id) { return S.items[i]; } } return null; }
+  function bukaBuku(id, hal) {
+    var b = cariBuku(id); if (!b) { return; }
+    if (!adaSesi()) { bukaLogin({ id: id, hal: hal || 0 }); return; }
+    bukaReader(b, hal || 0);
+  }
+
+  /* ================= 6. RUANG BACA FLIPBOOK (PDF.js, render bertahap) ================= */
+  var R = null, rId = 0, pdfJsJanji = null;
+  var ZOOM = [0.6, 0.8, 1, 1.25, 1.5, 2, 2.5, 3];
+  var rd = { root: $('pl-reader'), stage: $('pl-stage'), book: $('pl-book'), load: $('pl-load'), loadTxt: $('pl-load-txt'), loadX: $('pl-load-x'), toc: $('pl-toc'), tocList: $('pl-toc-list') };
+
+  function muatPdfJs() {
+    if (pdfJsJanji) { return pdfJsJanji; }
+    pdfJsJanji = new Promise(function (ok, no) {
+      function siap() { var g = window.pdfjsLib.GlobalWorkerOptions; if (!g.workerSrc) { g.workerSrc = PDFJS_BASE + 'build/pdf.worker.min.js'; } ok(window.pdfjsLib); }
+      if (window.pdfjsLib) { siap(); return; }
+      var s = document.createElement('script'); s.src = PDFJS_BASE + 'build/pdf.min.js'; s.async = true;
+      s.onload = function () { var t0 = Date.now(); (function tunggu() { if (window.pdfjsLib) { siap(); } else if (Date.now() - t0 > 8000) { pdfJsJanji = null; no(new Error('Pustaka pembaca PDF tidak siap.')); } else { setTimeout(tunggu, 40); } })(); };
+      s.onerror = function () { pdfJsJanji = null; no(new Error('Pustaka pembaca PDF gagal dimuat. Periksa koneksi internet lalu coba lagi.')); };
+      document.head.appendChild(s);
+    });
+    return pdfJsJanji;
+  }
+
+  /* ---------- akses file PDF (setelah login) ---------- */
+  function ambilAkses(b) {
+    if (SES && SES.dev && LOKAL) { return Promise.resolve({ sumber: 'link', url: new URL(b.pdfDemo, location.href).href }); }
+    return panggil('libBuka', { token: SES.token, id: b.id }, 60000).then(function (d) {
+      if (!d) { throw galat('Server tidak mengirim berkas buku.', 'format'); }
+      if (d.sumber === 'drive' && d.base64) { return { sumber: 'drive', base64: String(d.base64) }; }
+      var u = httpsAman(d.url); if (!u) { throw galat('Alamat buku tidak valid. Hubungi admin.', 'format'); }
+      return { sumber: 'link', url: u };
+    });
+  }
+  function b64ke8(b64) { var bin = atob(b64), n = bin.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) { a[i] = bin.charCodeAt(i); } return a; }
+
+  function tampilMuat(teks, galatnya) { rd.load.hidden = false; rd.loadTxt.textContent = teks; rd.loadX.hidden = !galatnya; rd.load.querySelector('.pz-spin').style.display = galatnya ? 'none' : ''; }
+  function sembunyiMuat() { rd.load.hidden = true; }
+
+  function bukaReader(b, halAwal) {
+    if (R) { tutupReader(true); }
+    var id = ++rId, opener = document.activeElement;
+    R = { id: id, b: b, pdf: null, total: 0, max: 0, ratio: 0.7071, mode: lokalBaca('bp_pl_mode') || (window.innerWidth >= 900 ? '2' : '1'), zoom: 1, cur: 0, tgt: 0, anchor: 1, flipping: false,
+      cache: new Map(), inflight: new Map(), antre: [], aktif: 0, gen: 0, pw: 0, ph: 0, pxw: 0, gagal: {}, opener: opener, role: admin() ? 'admin' : 'siswa', slotL: null, slotR: null, tm: 0 };
+    if (R.mode !== '1' && R.mode !== '2') { R.mode = '2'; }
+    rd.root.hidden = false; kunciGulir(true);
+    $('pl-r-j').textContent = b.judul; $('pl-r-s').textContent = (admin() ? 'Mode Pengajar · Kunci Jawaban terbuka' : 'Mode Siswa') + (b.subjudul ? ' · ' + b.subjudul : '');
+    rd.book.textContent = ''; rd.tocList.textContent = ''; tampilMuat('Menyiapkan buku “' + b.judul + '”…');
+    var mulaiToc = window.innerWidth >= 900; rd.toc.hidden = !mulaiToc; $('pl-r-toc').setAttribute('aria-expanded', mulaiToc ? 'true' : 'false');
+    var fsOk = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); $('pl-r-fs').hidden = !fsOk;
+    setTimeout(function () { $('pl-r-tutup').focus(); }, 30);
+
+    var akses;
+    Promise.all([muatPdfJs(), ambilAkses(b)]).then(function (h) {
+      if (!R || R.id !== id) { return; }
+      var lib = h[0]; akses = h[1]; tampilMuat('Membuka halaman buku…');
+      var opsi = { cMapUrl: PDFJS_BASE + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS_BASE + 'standard_fonts/', isEvalSupported: false, disableAutoFetch: true, rangeChunkSize: 262144 };
+      if (akses.sumber === 'drive') { opsi.data = b64ke8(akses.base64); } else { opsi.url = akses.url; opsi.withCredentials = false; }
+      var tugas = lib.getDocument(opsi); R.tugas = tugas;
+      return tugas.promise;
+    }).then(function (pdf) {
+      if (!R || R.id !== id) { if (pdf && pdf.destroy) { pdf.destroy(); } return; }
+      R.pdf = pdf; R.total = pdf.numPages;
+      R.max = R.role === 'admin' || !bisaKunci(b) ? R.total : Math.max(1, Math.min(R.total, b.kunciMulai - 1));
+      return pdf.getPage(1).then(function (p) { var v = p.getViewport({ scale: 1 }); R.ratio = v.width / v.height; p.cleanup(); });
+    }).then(function () {
+      if (!R || R.id !== id) { return; }
+      var awal = halAwal; var simpan = int(lokalBaca(kunciHal()), 0), lanjut = false;
+      if (!awal && simpan > 1 && simpan <= R.max) { awal = simpan; lanjut = true; }
+      awal = Math.min(R.max, Math.max(1, awal || 1));
+      pasangUiReader(); bangunToc(); R.anchor = awal; R.cur = R.tgt = spreadDari(awal);
+      hitungUkuran(); buatBuku(); setSlot(R.cur); updateUi(); sembunyiMuat(); minta2(R.cur, 0); prefetch();
+      if (lanjut) { toast('Melanjutkan dari halaman ' + awal); }
+      rd.stage.focus({ preventScroll: true });
+    }).catch(function (e) {
+      if (!R || R.id !== id) { return; }
+      var m = e && e.message ? e.message : 'Buku gagal dibuka.';
+      if (/sesi|token|kedaluwarsa/i.test(m)) { SES = null; tulisSesi(); gambarAkun(); tutupReader(true); bukaLogin({ id: b.id, hal: halAwal }); setPesan('Sesi berakhir. Silakan masuk lagi.'); return; }
+      if (e && e.name === 'MissingPDFException') { m = 'Berkas buku tidak ditemukan. Hubungi admin.'; } else if (e && e.name === 'InvalidPDFException') { m = 'Berkas buku rusak atau bukan PDF.'; } else if (/NetworkError|Failed to fetch|Unexpected server response/i.test(m)) { m = 'Berkas buku tidak bisa diunduh. Periksa koneksi internet atau hubungi admin.'; }
+      tampilMuat(m, true);
+    });
+  }
+  function kunciHal() { return 'bp_pl_hal_' + R.b.id + '_' + (R.role === 'admin' ? 'admin' : (SES && SES.id ? SES.id : 'siswa')); }
+
+  function tutupReader(diam) {
+    if (!R) { return; }
+    var r = R; R = null; clearTimeout(r.tm);
+    try { r.antre.length = 0; if (r.tugas && r.tugas.destroy) { r.tugas.destroy(); } else if (r.pdf) { r.pdf.destroy(); } } catch (e) { }
+    r.cache.clear(); rd.book.textContent = ''; rd.root.hidden = true; kunciGulir(false); rd.load.hidden = true;
+    if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen(); } catch (e) { } }
+    if (!diam && r.opener && r.opener.focus) { try { r.opener.focus(); } catch (e) { } }
+  }
+
+  /* ---------- model halaman & lembar ---------- */
+  function jumlahSpread() { return R.mode === '2' ? Math.floor(R.max / 2) + 1 : R.max; }
+  function spreadDari(p) { return R.mode === '2' ? (p <= 1 ? 0 : Math.floor(p / 2)) : p - 1; }
+  function halSpread(s) {
+    if (R.mode === '2') { if (s === 0) { return { l: 0, r: 1 }; } var l = 2 * s, r = l + 1; return { l: l <= R.max ? l : 0, r: r <= R.max ? r : 0 }; }
+    return { l: 0, r: s + 1 };
+  }
+  function jangkar(s) { var h = halSpread(s); return h.l || h.r; }
+
+  /* ---------- ukuran & kanvas ---------- */
+  function hitungUkuran() {
+    var st = rd.stage, aw = Math.max(160, st.clientWidth - 24), ah = Math.max(200, st.clientHeight - 24), kol = R.mode === '2' ? 2 : 1;
+    var pw = Math.min(aw / kol, ah * R.ratio); pw = Math.max(100, Math.floor(pw * R.zoom * 0.985)); var ph = Math.round(pw / R.ratio);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), pxw = Math.min(1800, Math.round(pw * dpr * (R.mode === '2' ? 1 : 1)));
+    var lama = R.pxw; R.pw = pw; R.ph = ph; R.pxw = pxw;
+    rd.book.style.setProperty('--pw', pw + 'px'); rd.book.style.setProperty('--ph', ph + 'px');
+    if (lama && Math.abs(lama - pxw) / lama > 0.05) { R.gen++; R.antre.length = 0; R.inflight.clear(); }
+  }
+  function kanvas(cls) { var c = document.createElement('canvas'); c.width = 4; c.height = 4; if (cls) { c.className = cls; } return c; }
+  function buatBuku() {
+    rd.book.textContent = ''; rd.book.className = 'pl-book3d' + (R.mode === '1' ? ' satu' : '');
+    R.slotL = el('div', 'pl-slot kiri'); R.slotR = el('div', 'pl-slot kanan'); R.slotL.appendChild(kanvas()); R.slotR.appendChild(kanvas());
+    rd.book.appendChild(R.slotL); rd.book.appendChild(R.slotR);
+  }
+  function placeholder(cv, p) {
+    var w = 300, h = Math.round(w / R.ratio); cv.width = w; cv.height = h; var x = cv.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8ecf5'; x.fillRect(24, 28, w - 48, 14);
+    for (var i = 0; i < 9; i++) { x.fillRect(24, 70 + i * 22, w - 48 - (i % 3) * 36, 8); }
+    x.fillStyle = '#94a3b8'; x.font = '700 15px Figtree, system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('Hal. ' + p, w / 2, h - 18);
+  }
+  function lukis(cv, p) {
+    cv.setAttribute('data-hal', String(p || 0));
+    var slot = cv.parentNode; if (slot && slot.classList && slot.classList.contains('pl-slot')) { slot.classList.toggle('kosong', !p); }
+    if (!p) { return; }
+    var c = R.cache.get(p);
+    if (c) { if (cv.width !== c.cv.width || cv.height !== c.cv.height) { cv.width = c.cv.width; cv.height = c.cv.height; } cv.getContext('2d').drawImage(c.cv, 0, 0); R.cache.delete(p); R.cache.set(p, c); }
+    else { placeholder(cv, p); }
+  }
+  function setSlot(s) { var h = halSpread(s); lukis(R.slotL.firstChild, h.l); lukis(R.slotR.firstChild, h.r); }
+  function segarkan(p) { Array.prototype.forEach.call(rd.book.querySelectorAll('canvas[data-hal="' + p + '"]'), function (cv) { lukis(cv, p); }); }
+
+  /* ---------- antrean render (hanya halaman di sekitar yang aktif) ---------- */
+  function minta(p, prio) {
+    if (!R || p < 1 || p > R.max) { return; }
+    var c = R.cache.get(p); if (c && c.w >= R.pxw * 0.85) { return; }
+    var ada = R.inflight.get(p); if (ada && ada.gen === R.gen) { if (prio < ada.prio) { ada.prio = prio; } return; }
+    delete R.gagal[p];
+    var job = { p: p, prio: prio, gen: R.gen }; R.inflight.set(p, job); R.antre.push(job); jalankan();
+  }
+  function minta2(s, prio) { var h = halSpread(s); minta(h.l, prio); minta(h.r, prio); }
+  function jalankan() {
+    var r = R; if (!r) { return; }
+    while (r.aktif < 2 && r.antre.length) {
+      r.antre.sort(function (a, b) { return a.prio - b.prio; });
+      var job = r.antre.shift(); if (job.gen !== r.gen) { continue; }
+      r.aktif++;
+      (function (job) { kerja(r, job).catch(function () { }).then(function () { r.aktif--; if (r.inflight.get(job.p) === job) { r.inflight.delete(job.p); } if (R === r) { jalankan(); } }); })(job);
+    }
+  }
+  function kerja(r, job) {
+    return r.pdf.getPage(job.p).then(function (page) {
+      if (R !== r || job.gen !== r.gen) { page.cleanup(); return; }
+      var v0 = page.getViewport({ scale: 1 }), v = page.getViewport({ scale: r.pxw / v0.width });
+      var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.floor(v.width)); cv.height = Math.max(1, Math.floor(v.height));
+      var tugas = page.render({ canvasContext: cv.getContext('2d', { alpha: false }), viewport: v }); job.tugas = tugas;
+      return tugas.promise.then(function () {
+        if (R !== r || job.gen !== r.gen) { return; }
+        r.cache.set(job.p, { cv: cv, w: cv.width }); buangLama(); segarkan(job.p);
+      }).catch(function (e) { if (e && e.name === 'RenderingCancelledException') { return; } if (R === r) { r.gagal[job.p] = 1; } }).then(function () { page.cleanup(); });
+    }).catch(function () { if (R === r) { r.gagal[job.p] = 1; } });
+  }
+  function buangLama() {
+    if (R.cache.size <= 10) { return; }
+    var simpan = {}; [R.cur, R.tgt].forEach(function (s) { for (var d = -2; d <= 2; d++) { var q = s + d; if (q >= 0 && q < jumlahSpread()) { var h = halSpread(q); simpan[h.l] = 1; simpan[h.r] = 1; } } });
+    var it = R.cache.keys(), k;
+    while (R.cache.size > 10 && !(k = it.next()).done) { if (!simpan[k.value]) { R.cache.delete(k.value); } }
+  }
+  function prefetch() {
+    if (!R) { return; } var s = R.tgt;
+    [1, -1, 2].forEach(function (d, i) { var q = s + d; if (q >= 0 && q < jumlahSpread()) { minta2(q, 10 + i); } });
+  }
+
+  /* ---------- navigasi & animasi balik lembar ---------- */
+  function keHalaman(p) {
+    if (!R) { return false; } p = int(p, NaN);
+    if (!isFinite(p) || p < 1) { toast('Tulis nomor halaman yang benar.', true); return false; }
+    if (p > R.max) {
+      if (R.role !== 'admin' && bisaKunci(R.b) && p >= R.b.kunciMulai && p <= R.total) { toast('Halaman Kunci Jawaban khusus pengajar. Masuk sebagai Admin/Pengajar untuk membukanya.', true); }
+      else { toast('Halaman tidak ada. Buku ini memiliki ' + R.max + ' halaman.', true); }
+      return false;
+    }
+    R.anchor = p; R.tgt = spreadDari(p); minta2(R.tgt, 0); updateUi(); pump(); return true;
+  }
+  function keSpread(s) { if (!R) { return; } s = Math.max(0, Math.min(jumlahSpread() - 1, s)); if (s === R.tgt) { return; } R.tgt = s; R.anchor = jangkar(s); minta2(s, 0); updateUi(); pump(); }
+  function pump() {
+    var r = R; if (!r || r.flipping || r.cur === r.tgt) { return; }
+    var n = Math.abs(r.tgt - r.cur), dir = r.tgt > r.cur ? 1 : -1, langkah = n > 6 ? Math.ceil(n / 6) : 1, ke = r.cur + dir * Math.min(langkah, n);
+    if (KURANG_GERAK) { ke = r.tgt; }
+    var dur = KURANG_GERAK ? 0 : (n === 1 ? 620 : 300);
+    r.flipping = true;
+    balik(dir, r.cur, ke, dur).then(function () {
+      if (R !== r) { return; } r.cur = ke; r.flipping = false; setSlot(ke); updateUi(); if (r.cur === r.tgt) { minta2(r.cur, 0); prefetch(); }
+      pump();
+    });
+  }
+  function muka(p, cls) {
+    var f = el('div', 'pl-face' + (cls ? ' ' + cls : '')); if (p) { var c = kanvas(); f.appendChild(c); lukis(c, p); } return f;
+  }
+  function balik(dir, sDari, sKe, dur) {
+    return new Promise(function (selesai) {
+      var hD = halSpread(sDari), hK = halSpread(sKe), satu = R.mode === '1', f = el('div', 'pl-flip ' + (dir > 0 ? 'maju' : 'mundur'));
+      if (!dur) { selesai(); return; }
+      var akhir, awal = 'rotateY(0deg)', opAwal = '1', opAkhir = '1';
+      if (satu) {
+        if (dir > 0) { f.appendChild(muka(hD.r)); f.appendChild(muka(0, 'back')); lukis(R.slotR.firstChild, hK.r); akhir = 'rotateY(-125deg)'; opAkhir = '0'; }
+        else { f.appendChild(muka(hK.r)); f.appendChild(muka(0, 'back')); awal = 'rotateY(-125deg)'; opAwal = '0'; akhir = 'rotateY(0deg)'; }
+      } else if (dir > 0) { f.appendChild(muka(hD.r)); f.appendChild(muka(hK.l, 'back')); lukis(R.slotR.firstChild, hK.r); akhir = 'rotateY(-180deg)'; }
+      else { f.appendChild(muka(hD.l)); f.appendChild(muka(hK.r, 'back')); lukis(R.slotL.firstChild, hK.l); akhir = 'rotateY(180deg)'; }
+      f.style.transform = awal; f.style.opacity = opAwal; f.style.transition = 'transform ' + dur + 'ms cubic-bezier(.45,.05,.25,1), opacity ' + dur + 'ms ease-in';
+      rd.book.appendChild(f); void f.offsetWidth;
+      var beres = false, r = R;
+      function tuntas() { if (beres) { return; } beres = true; f.removeEventListener('transitionend', fin); if (f.parentNode) { f.parentNode.removeChild(f); } selesai(); }
+      function fin(e) { if (e.target === f && e.propertyName === 'transform') { tuntas(); } }
+      f.addEventListener('transitionend', fin); r.tm = setTimeout(tuntas, dur + 200);
+      requestAnimationFrame(function () { f.style.transform = akhir; f.style.opacity = opAkhir; });
+    });
+  }
+
+  /* ---------- tampilan: input halaman, daftar isi, tombol ---------- */
+  function updateUi() {
+    var p = R.anchor, s = R.tgt, h = halSpread(s), jum = jumlahSpread();
+    $('pl-jump-in').value = String(p); $('pl-jump-in').max = String(R.max); $('pl-total').textContent = String(R.max);
+    $('pl-r-prev').disabled = s <= 0; $('pl-r-next').disabled = s >= jum - 1;
+    $('pl-where').textContent = R.mode === '2' && h.l && h.r ? 'Halaman ' + h.l + '–' + h.r + ' dari ' + R.max : 'Halaman ' + (h.l || h.r) + ' dari ' + R.max;
+    $('pl-r-zr').textContent = Math.round(R.zoom * 100) + '%'; $('pl-r-zm').disabled = R.zoom <= ZOOM[0]; $('pl-r-zp').disabled = R.zoom >= ZOOM[ZOOM.length - 1];
+    $('pl-r-m1').setAttribute('aria-pressed', R.mode === '1' ? 'true' : 'false'); $('pl-r-m2').setAttribute('aria-pressed', R.mode === '2' ? 'true' : 'false');
+    tandaiToc(p); lokalSimpan(kunciHal(), String(p));
+  }
+  function pasangUiReader() { $('pl-toc-sub').textContent = R.total ? (R.role === 'admin' ? R.total + ' halaman · mode pengajar' : R.max + ' halaman') : ''; }
+
+  function bangunToc() {
+    var b = R.b, list = rd.tocList; list.textContent = ''; var grup = null, ada = false, adm = R.role === 'admin';
+    b.toc.forEach(function (t) {
+      var terkunci = bisaKunci(b) && t.hal >= b.kunciMulai;
+      if ((!adm && terkunci) || t.hal > R.total) { return; } ada = true;
+      if (t.grup && t.grup !== grup) { var g = el('li', 'pl-grp', t.grup); g.setAttribute('role', 'presentation'); list.appendChild(g); grup = t.grup; }
+      var li = el('li'), bt = el('button', 'pl-ti'); bt.type = 'button'; bt.setAttribute('data-hal', String(t.hal));
+      bt.appendChild(el('span', 'k', t.kode || '•')); bt.appendChild(el('span', 't', t.judul)); bt.appendChild(el('span', 'h', 'Hal. ' + t.hal));
+      bt.addEventListener('click', function () { keHalaman(t.hal); if (window.innerWidth < 900) { setToc(false); } }); li.appendChild(bt);
+      var sub = [];
+      if (t.latihan && t.latihan <= R.max) { sub.push(['✏️ Latihan hal. ' + t.latihan, t.latihan, '']); }
+      if (adm && t.kunci && t.kunci <= R.total) { sub.push(['🔑 Kunci hal. ' + t.kunci, t.kunci, 'kj']); }
+      if (sub.length) { var sl = el('div', 'pl-sublinks'); sub.forEach(function (x) { var c = el('button', x[2], x[0]); c.type = 'button'; c.addEventListener('click', function () { keHalaman(x[1]); if (window.innerWidth < 900) { setToc(false); } }); sl.appendChild(c); }); li.appendChild(sl); }
+      list.appendChild(li);
+    });
+    if (!ada) { var e = el('li', 'pl-tocnote', 'Daftar isi belum diisi untuk buku ini. Gunakan kotak lompat halaman di bawah.'); list.appendChild(e); }
+    if (!adm && bisaKunci(b)) {
+      var kt = 'Hal. ' + b.kunciMulai + (b.kunciSelesai && b.kunciSelesai !== b.kunciMulai ? '–' + b.kunciSelesai : '');
+      list.appendChild(el('li', 'pl-tocnote', '🔒 Kunci Jawaban (' + kt + ') terkunci pada Mode Siswa dan hanya terbuka untuk Admin/Pengajar.'));
+    }
+  }
+  function tandaiToc(p) {
+    var terpilih = null, nilai = 0;
+    Array.prototype.forEach.call(rd.tocList.querySelectorAll('button.pl-ti'), function (bt) { var h = int(bt.getAttribute('data-hal'), 0); bt.classList.remove('now'); if (h <= p && h >= nilai) { nilai = h; terpilih = bt; } });
+    if (terpilih) { terpilih.classList.add('now'); try { terpilih.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
+  }
+  function setToc(buka) { rd.toc.hidden = !buka; $('pl-r-toc').setAttribute('aria-expanded', buka ? 'true' : 'false'); tataUlang(); }
+  function toast(teks, peringatan) {
+    var lama = rd.root.querySelector('.pl-toast'); if (lama) { lama.remove(); }
+    var t = el('div', 'pl-toast' + (peringatan ? ' warn' : ''), teks); t.setAttribute('role', 'status'); rd.root.appendChild(t); setTimeout(function () { if (t.parentNode) { t.remove(); } }, 3600);
+  }
+
+  /* ---------- zoom, mode 1/2 halaman, ukuran ulang ---------- */
+  function tataUlang() {
+    if (!R || !R.pdf) { return; }
+    var p = R.anchor; hitungUkuran(); R.cur = R.tgt = spreadDari(p); buatBuku(); setSlot(R.cur); updateUi(); minta2(R.cur, 0); prefetch();
+  }
+  function ubahZoom(arah) {
+    if (!R) { return; } var i = ZOOM.indexOf(R.zoom); if (i < 0) { i = 2; }
+    if (arah === 0) { R.zoom = 1; } else { R.zoom = ZOOM[Math.max(0, Math.min(ZOOM.length - 1, i + arah))]; }
+    if (!R.flipping) { tataUlang(); }
+  }
+  function ubahMode(m) { if (!R || R.mode === m || R.flipping) { return; } R.mode = m; lokalSimpan('bp_pl_mode', m); R.gen++; R.antre.length = 0; R.inflight.clear(); tataUlang(); }
+  var tmUkur = 0;
+  window.addEventListener('resize', function () { if (!R) { return; } clearTimeout(tmUkur); tmUkur = setTimeout(function () { if (R && !R.flipping) { tataUlang(); } }, 180); });
+  document.addEventListener('fullscreenchange', function () { var on = !!document.fullscreenElement; $('pl-r-fs').setAttribute('aria-pressed', on ? 'true' : 'false'); if (R) { setTimeout(function () { if (R && !R.flipping) { tataUlang(); } }, 120); } });
+
+  /* ---------- kontrol ---------- */
+  $('pl-r-tutup').addEventListener('click', function () { tutupReader(false); });
+  $('pl-load-x').addEventListener('click', function () { tutupReader(false); });
+  $('pl-r-toc').addEventListener('click', function () { if (R) { setToc(rd.toc.hidden); } });
+  $('pl-r-m1').addEventListener('click', function () { ubahMode('1'); });
+  $('pl-r-m2').addEventListener('click', function () { ubahMode('2'); });
+  $('pl-r-zm').addEventListener('click', function () { ubahZoom(-1); });
+  $('pl-r-zp').addEventListener('click', function () { ubahZoom(1); });
+  $('pl-r-zr').addEventListener('click', function () { ubahZoom(0); });
+  $('pl-r-prev').addEventListener('click', function () { if (R) { keSpread(R.tgt - 1); } });
+  $('pl-r-next').addEventListener('click', function () { if (R) { keSpread(R.tgt + 1); } });
+  $('pl-r-fs').addEventListener('click', function () {
+    var r = rd.root;
+    if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else { var f = r.requestFullscreen || r.webkitRequestFullscreen; if (f) { var p = f.call(r); if (p && p.catch) { p.catch(function () { toast('Layar penuh tidak diizinkan di perangkat ini.', true); }); } } }
+  });
+  $('pl-jump').addEventListener('submit', function (e) { e.preventDefault(); if (!R) { return; } var v = $('pl-jump-in').value; if (keHalaman(v)) { rd.stage.focus({ preventScroll: true }); } else { $('pl-jump-in').select(); } });
+  rd.book.addEventListener('click', function (e) {
+    if (!R || R.zoom > 1.05) { return; } var rc = rd.book.getBoundingClientRect(); if (!rc.width) { return; }
+    var x = (e.clientX - rc.left) / rc.width; if (x > 0.5) { keSpread(R.tgt + 1); } else { keSpread(R.tgt - 1); }
+  });
+  var geser = null;
+  rd.stage.addEventListener('pointerdown', function (e) { geser = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+  rd.stage.addEventListener('pointerup', function (e) {
+    if (!geser || !R) { return; } var dx = e.clientX - geser.x, dy = e.clientY - geser.y, dt = Date.now() - geser.t; geser = null;
+    if (R.zoom <= 1.05 && Math.abs(dx) > 60 && Math.abs(dy) < 45 && dt < 700) { keSpread(R.tgt + (dx < 0 ? 1 : -1)); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!R || rd.root.hidden) { return; }
+    var tag = (e.target && e.target.tagName) || '', ketik = tag === 'INPUT' || tag === 'TEXTAREA';
+    if (e.key === 'Escape') { if (window.innerWidth < 900 && !rd.toc.hidden) { setToc(false); } else if (!document.fullscreenElement) { tutupReader(false); } return; }
+    if (ketik) { return; }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); keSpread(R.tgt + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); keSpread(R.tgt - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); keHalaman(1); }
+    else if (e.key === 'End') { e.preventDefault(); keHalaman(R.max); }
+    else if (e.key === '+' || e.key === '=') { ubahZoom(1); } else if (e.key === '-') { ubahZoom(-1); } else if (e.key === '0') { ubahZoom(0); }
+    else if (e.key === 'f' || e.key === 'F') { if (!$('pl-r-fs').hidden) { $('pl-r-fs').click(); } }
+    else if (e.key === 'Tab') {
+      var f = Array.prototype.filter.call(rd.root.querySelectorAll('button, input, [tabindex]:not([tabindex="-1"])'), function (n) { return !n.disabled && n.offsetParent !== null; });
+      if (!f.length) { return; } var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+  window.addEventListener('pagehide', function () { if (R) { lokalSimpan(kunciHal(), String(R.anchor)); } });
+
+  /* ---------- awal ---------- */
+  gambarAkun(); gambarFitur(); gambarRak(); tabDariHash(); ambilPustaka(true);
 })();
 </script>
 
